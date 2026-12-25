@@ -651,6 +651,7 @@
   <script>
     const STORAGE_KEY = 'jinss_domestic_state_v2';
     const PENDING_SYNC_KEY = 'jinss_pending_sync_v1';
+    const SESSION_KEY = 'jinss_hms_active_session_v1';
     const CREST_CACHE_KEY = 'jinss_official_crest_locked_v1';
     const OFFICIAL_JINSS_CREST_SRC = (() => {
       try { return localStorage.getItem(CREST_CACHE_KEY) || ''; } catch (e) { return ''; }
@@ -1239,6 +1240,13 @@
       state.currentUser = username;
       if (role === 'housemaster') state.hmHouse = document.getElementById('login-house').value || state.houses[0].name;
       saveState();
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+          role: state.role,
+          username: state.currentUser,
+          hmHouse: state.hmHouse
+        }));
+      } catch (err) {}
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       document.getElementById('app-shell').classList.add('flex');
@@ -1248,6 +1256,7 @@
       toast(`Signed in as ${username} (${roleLabel(role)})`);
     }
     function handleLogout() {
+      try { localStorage.removeItem(SESSION_KEY); } catch (err) {}
       const userEl = document.getElementById('login-username');
       if (userEl) userEl.value = '';
       const pwdEl = document.getElementById('login-password');
@@ -2954,6 +2963,26 @@
         document.getElementById('dark-mode-icon').className = 'fa-solid fa-sun text-amber-300';
       }
       populateLoginHouses();
+
+      try {
+        const rawSession = localStorage.getItem(SESSION_KEY);
+        if (rawSession) {
+          const saved = JSON.parse(rawSession);
+          if (saved && saved.role && saved.username) {
+            state.role = saved.role;
+            state.currentUser = saved.username;
+            if (saved.role === 'housemaster' && saved.hmHouse) {
+              state.hmHouse = saved.hmHouse;
+            }
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            document.getElementById('app-shell').classList.add('flex');
+            const allowed = getAllowedTabsForRole(state.role);
+            switchTab(allowed[0]);
+            renderAll();
+          }
+        }
+      } catch (err) {}
     });
 
     // Offline Service Worker registration (caches app shell for offline opening/reloading)
