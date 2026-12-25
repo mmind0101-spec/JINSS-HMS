@@ -1,0 +1,3000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JINSS HOUSE MANAGEMENT SYSTEM (JINSS-HMS)</title>
+  <link id="app-favicon" rel="icon" type="image/png" href="" />
+  <link id="app-apple-icon" rel="apple-touch-icon" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html, body { overflow-x: hidden; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    /* Dark Royal Blue Animated Footer */
+    @keyframes royalShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes topHighlight {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    @keyframes footerFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .footer-animated {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(120deg, #0d1f4d, #1A3578, #2347a3, #132a63, #0d1f4d);
+      background-size: 300% 300%;
+      animation: royalShimmer 8s ease infinite, footerFadeIn 0.8s ease-out;
+    }
+    .footer-animated::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 60%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #e0f2fe, #38bdf8, transparent);
+      animation: topHighlight 3.5s linear infinite;
+    }
+    /* Locked JINSS crest framing */
+    .jinss-crest-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+    }
+    /* Center-locked login screen across viewports and iframes */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+      padding: 12px;
+      box-sizing: border-box;
+      z-index: 50;
+    }
+    #login-screen.hidden {
+      display: none;
+    }
+    #login-screen > div {
+      width: 100%;
+      max-width: 24rem;
+      margin: auto;
+    }
+    /* Dark mode support */
+    body.dark { background-color: #0f172a; color: #f1f5f9; }
+    body.dark .card-surface { background-color: #1e293b; border-color: #334155; color: #f1f5f9; }
+    body.dark .sub-surface { background-color: #0f172a; border-color: #334155; }
+    body.dark table thead { background-color: #0f172a; }
+    body.dark table tbody tr:hover { background-color: #33415540; }
+    body.dark input, body.dark select, body.dark textarea { background-color: #0f172a; border-color: #475569; color: #f1f5f9; }
+    body.dark .text-slate-600 { color: #cbd5e1; }
+    body.dark .text-slate-500 { color: #94a3b8; }
+    body.dark .border-slate-200 { border-color: #334155; }
+    body.dark .bg-slate-50 { background-color: #0f172a; }
+    body.dark .bg-white { background-color: #1e293b; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="bg-gradient-to-br from-[#0d1f4d] via-[#1E3A6E] to-[#0EA5E9]">
+    <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20">
+      <div class="bg-[#1E3A6E] px-5 py-4 text-center text-white">
+        <div class="w-14 h-14 mx-auto mb-2 rounded-2xl bg-white p-1 flex items-center justify-center border border-white/20 overflow-hidden">
+          <img data-jinss-crest alt="Jinijini Senior High School Crest" class="jinss-crest-img" />
+        </div>
+        <h1 class="text-base font-extrabold tracking-tight leading-snug">Jinijini Senior High School</h1>
+        <p class="text-[11px] text-sky-200 leading-tight">Office of the Assistant Headmaster (Domestic)</p>
+        <p class="text-[11px] text-sky-100 font-medium leading-tight">JINSS HOUSE MANAGEMENT SYSTEM (JINSS-HMS)</p>
+      </div>
+      <form onsubmit="handleLogin(event)" class="px-5 py-4 space-y-2.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Select User Role</label>
+          <select id="login-role" onchange="onLoginRoleChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-[#0EA5E9]">
+            <option value="asst_head">Asst. Head Domestic</option>
+            <option value="snr_housemaster">Snr. Housemaster/Mistress</option>
+            <option value="headmistress">School Head</option>
+            <option value="housemaster">Housemaster/Mistress</option>
+            <option value="nurse">School Nurse</option>
+          </select>
+        </div>
+        <div id="login-house-wrap" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Assigned Boarding House</label>
+          <select id="login-house" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-[#0EA5E9]"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Username</label>
+          <input id="login-username" type="text" placeholder="Enter your username" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 outline-none focus:ring-2 focus:ring-[#0EA5E9]" required />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+          <input id="login-password" type="password" value="" placeholder="Default password: 12345" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 outline-none focus:ring-2 focus:ring-[#0EA5E9]" required />
+          <p class="text-[11px] text-slate-500 mt-1">Default password for all roles: <span class="font-bold text-[#1E3A6E]">12345</span></p>
+        </div>
+        <p id="login-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#2F5597] hover:bg-[#1E3A6E] text-white text-sm font-bold shadow-md transition cursor-pointer">
+          <i class="fa-solid fa-right-to-bracket mr-1.5"></i>Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-shell" class="hidden flex-col min-h-screen">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-[#1E3A6E] via-[#2F5597] to-[#1E3A6E] text-white shadow-lg relative z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-white p-1 flex items-center justify-center border border-white/20 shrink-0 overflow-hidden">
+            <img data-jinss-crest alt="Jinijini Senior High School Crest" class="jinss-crest-img" />
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Jinijini Senior High School</h1>
+              <span id="hdr-year-badge" class="px-2 py-0.5 rounded-full bg-white text-[#2F5597] text-[10px] font-extrabold">2026/2027</span>
+            </div>
+            <p class="text-[11px] text-sky-100 leading-tight">
+              Office of the Assistant Headmaster (Domestic)<br />
+              <span class="font-semibold text-white">JINSS HOUSE MANAGEMENT SYSTEM (JINSS-HMS)</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="hdr-role-badge" class="px-3 py-1 rounded-xl bg-white/15 border border-white/25 text-xs font-bold"></span>
+          <div id="hm-house-scope-wrap" class="hidden">
+            <select id="hm-house-scope" onchange="setHmHouse(this.value)" class="px-2.5 py-1.5 rounded-xl bg-white text-[#2F5597] text-xs font-bold shadow border border-[#7CC3EB] outline-none cursor-pointer"></select>
+          </div>
+          <select id="hdr-semester-sel" onchange="setSemester(this.value)" title="Select Semester" class="px-2.5 py-1.5 rounded-xl bg-white text-[#2F5597] text-xs font-bold shadow border border-[#7CC3EB] outline-none cursor-pointer">
+            <option value="Semester 1">Semester 1</option>
+            <option value="Semester 2">Semester 2</option>
+          </select>
+          <button type="button" onclick="openChangePasswordModal()" title="Change Password" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold cursor-pointer">
+            <i class="fa-solid fa-key"></i>
+          </button>
+          <button type="button" onclick="toggleDarkMode()" title="Toggle Dark Mode" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold cursor-pointer">
+            <i id="dark-mode-icon" class="fa-solid fa-moon"></i>
+          </button>
+          <button type="button" onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow cursor-pointer">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i>Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="bg-white/95 text-slate-700 border-t border-slate-200 overflow-x-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 py-1.5 min-w-max">
+          <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer"><i class="fa-solid fa-chart-pie mr-1.5"></i>Dashboard</button>
+          <button type="button" data-tab="students" onclick="switchTab('students')" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer"><i class="fa-solid fa-user-graduate mr-1.5"></i>Student Biodata</button>
+          <button type="button" data-tab="exeats" onclick="switchTab('exeats')" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer"><i class="fa-solid fa-person-walking-arrow-right mr-1.5"></i>Exeat Management</button>
+          <button type="button" data-tab="discipline" onclick="switchTab('discipline')" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer"><i class="fa-solid fa-gavel mr-1.5"></i>Discipline &amp; Conduct</button>
+          <button type="button" data-tab="sickbay" onclick="switchTab('sickbay')" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer"><i class="fa-solid fa-kit-medical mr-1.5"></i>Sickbay Log</button>
+          <button type="button" data-tab="dues" onclick="switchTab('dues')" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer"><i class="fa-solid fa-wallet mr-1.5"></i>House Dues</button>
+          <button type="button" data-tab="surcharges" onclick="switchTab('surcharges')" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer"><i class="fa-solid fa-scale-balanced mr-1.5"></i>Surcharges</button>
+          <button type="button" data-tab="houses" onclick="switchTab('houses')" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer"><i class="fa-solid fa-building mr-1.5"></i>Boarding Houses</button>
+          <button type="button" data-tab="maintenance" onclick="switchTab('maintenance')" class="nav-tab px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer"><i class="fa-solid fa-screwdriver-wrench mr-1.5"></i>Maintenance</button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+      <!-- DASHBOARD TAB -->
+      <section id="tab-dashboard" class="tab-panel space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-[#1E3A6E]">Executive Dashboard</h2>
+            <p class="text-xs text-slate-500">Overview of domestic operations • Academic Year <span id="dash-year-text" class="font-bold">2026/2027</span></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-dash-bill-dues" onclick="openSetDuesRateModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm cursor-pointer"><i class="fa-solid fa-file-invoice-dollar mr-1"></i>Bill House Dues</button>
+            <button type="button" id="btn-dash-surcharge" onclick="openSurchargeModal()" class="hidden px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm cursor-pointer"><i class="fa-solid fa-scale-balanced mr-1"></i>New Surcharge</button>
+            <button type="button" id="btn-dash-vacation-breaks" onclick="openVacationBreaksModal()" class="hidden px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm cursor-pointer"><i class="fa-solid fa-umbrella-beach mr-1"></i>Vacation / Breaks</button>
+            <button type="button" id="btn-dash-return-break" onclick="openReturnFromBreakModal()" class="hidden px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"><i class="fa-solid fa-user-check mr-1"></i>Return from Break/Vacation</button>
+            <button type="button" id="btn-dash-create-hm" onclick="openMasterModal()" class="px-3.5 py-2 rounded-xl bg-[#0EA5E9] hover:bg-sky-600 text-white text-xs font-bold shadow-sm cursor-pointer"><i class="fa-solid fa-user-plus mr-1"></i>Create Housemaster Account</button>
+            <button type="button" id="btn-dash-weekly-report" onclick="openWeeklyReportModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm cursor-pointer"><i class="fa-solid fa-file-lines mr-1"></i>Weekly Report</button>
+            <button type="button" id="btn-dash-view-reports" onclick="openSubmittedReportsModal()" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-sm cursor-pointer"><i class="fa-solid fa-folder-open mr-1"></i>Reports</button>
+            <button type="button" id="btn-dash-rollcall-history" onclick="openRollCallHistoryModal()" class="hidden px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm cursor-pointer"><i class="fa-solid fa-clock-rotate-left mr-1"></i>Roll Call History</button>
+            <button type="button" id="btn-dash-mwf-register" onclick="openMWFRegisterModal()" class="hidden px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm cursor-pointer"><i class="fa-solid fa-calendar-check mr-1"></i>Day Register</button>
+            <button type="button" id="btn-dash-mwf-history" onclick="openMWFRegisterHistoryModal()" class="hidden px-3.5 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-bold shadow-sm cursor-pointer"><i class="fa-solid fa-book-open mr-1"></i>Register History</button>
+            <button type="button" id="btn-dash-backup" onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold shadow-sm cursor-pointer"><i class="fa-solid fa-download mr-1"></i>Backup</button>
+            <button type="button" id="btn-dash-restore" onclick="triggerRestoreJSON()" class="px-3.5 py-2 rounded-xl bg-slate-500 hover:bg-slate-600 text-white text-xs font-bold shadow-sm cursor-pointer"><i class="fa-solid fa-upload mr-1"></i>Restore</button>
+            <input type="file" id="restore-file-input" accept=".json" class="hidden" onchange="handleRestoreJSON(event)" />
+            <button type="button" id="btn-dash-promote" onclick="openPromoteModal()" class="hidden px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm cursor-pointer"><i class="fa-solid fa-graduation-cap mr-1"></i>Promote &amp; New Academic Year</button>
+            <button type="button" id="btn-dash-new-exeat" onclick="openExeatModal()" class="px-3.5 py-2 rounded-xl bg-[#2F5597] hover:bg-[#1E3A6E] text-white text-xs font-bold shadow-sm cursor-pointer"><i class="fa-solid fa-plus mr-1 text-[#7CC3EB]"></i>New Exeat</button>
+          </div>
+        </div>
+
+        <!-- Year Group Vacation / Break Status Strip -->
+        <div id="dash-break-banner" class="hidden rounded-2xl bg-teal-50 border border-teal-200 px-4 py-3 flex flex-wrap items-center gap-2 text-xs text-teal-950 shadow-sm">
+          <span class="font-extrabold uppercase tracking-wider text-teal-800"><i class="fa-solid fa-calendar-days mr-1.5"></i>Year Group Break / Vacation Status:</span>
+          <div id="dash-break-badges" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+          <div class="card-surface bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500">Active Students</p>
+            <p id="kpi-students" class="text-2xl font-extrabold text-[#1E3A6E] mt-1">0</p>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500">Exeats Out</p>
+            <p id="kpi-exeats" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500">Open Discipline</p>
+            <p id="kpi-discipline" class="text-2xl font-extrabold text-rose-600 mt-1">0</p>
+          </div>
+          <div class="card-surface bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500">Active Sickbay</p>
+            <p id="kpi-sickbay" class="text-2xl font-extrabold text-[#0EA5E9] mt-1">0</p>
+          </div>
+          <button type="button" id="kpi-yet-to-report-btn" onclick="openYetToReportModal()" class="card-surface bg-white hover:bg-teal-50 rounded-2xl p-4 border border-teal-300 shadow-sm text-left transition cursor-pointer">
+            <p class="text-[11px] font-semibold text-teal-700">Yet to Report</p>
+            <p id="kpi-yet-to-report" class="text-2xl font-extrabold text-teal-700 mt-1">0</p>
+            <p id="kpi-reported-meta" class="text-[10px] font-semibold text-slate-500 mt-0.5">Reported: 0 / 0</p>
+          </button>
+          <div class="card-surface bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500">Maintenance Spend</p>
+            <p id="kpi-maint" class="text-xl font-extrabold text-slate-800 mt-1">GH¢ 0</p>
+          </div>
+        </div>
+
+        <!-- Break/Vacation Return Sorting Panel (All roles except School Nurse) -->
+        <div id="dash-return-sort-card" class="hidden card-surface bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-extrabold text-[#1E3A6E] uppercase tracking-wider"><i class="fa-solid fa-clipboard-user mr-1.5 text-teal-600"></i>Break / Vacation Return Records &amp; Sorting</h3>
+              <p id="dash-return-summary" class="text-[11px] text-slate-500">Reported: 0 / 0 • On Time: 0 • Late: 0</p>
+            </div>
+            <select id="return-sort-filter" onchange="renderReturnRecords()" class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none">
+              <option value="all">All Returned (On Time &amp; Late)</option>
+              <option value="on_time">Reported on Expected Date (On Time)</option>
+              <option value="late">Returned Late</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs min-w-[640px]">
+              <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider">
+                <tr>
+                  <th class="px-3 py-2">Student</th>
+                  <th class="px-3 py-2">House</th>
+                  <th class="px-3 py-2">Break / Vacation Date</th>
+                  <th class="px-3 py-2">Expected Return</th>
+                  <th class="px-3 py-2">Returned (Date &amp; Time)</th>
+                  <th class="px-3 py-2">Status</th>
+                </tr>
+              </thead>
+              <tbody id="return-records-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- School-Wide Notice Board -->
+        <div id="dash-notice-board" class="rounded-2xl bg-sky-50 border border-sky-200 p-4 space-y-2 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold text-[#1E3A6E] uppercase tracking-wider"><i class="fa-solid fa-bullhorn mr-1.5 text-[#0EA5E9]"></i>School-Wide Notice Board</h3>
+            <button type="button" id="btn-post-notice" onclick="openPostNoticeModal()" class="hidden px-2.5 py-1 rounded-lg bg-[#2F5597] hover:bg-[#1E3A6E] text-white text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Post Notice</button>
+          </div>
+          <div id="dash-notice-list" class="space-y-1.5 text-xs text-slate-700"></div>
+        </div>
+
+        <!-- Extended Exeat Alerts -->
+        <div id="dash-exeat-extensions" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-2 shadow-sm">
+          <h3 class="text-xs font-extrabold text-amber-900 uppercase tracking-wider"><i class="fa-solid fa-clock-rotate-left mr-1.5 text-amber-600"></i>Extended Exeat Notices</h3>
+          <div id="dash-exeat-extensions-list" class="space-y-1.5 text-xs text-amber-900"></div>
+        </div>
+
+        <!-- Overdue Exeat Alerts -->
+        <div id="dash-exeat-overdue" class="hidden rounded-2xl bg-rose-50 border border-rose-200 p-4 space-y-2 shadow-sm">
+          <h3 class="text-xs font-extrabold text-rose-900 uppercase tracking-wider"><i class="fa-solid fa-triangle-exclamation mr-1.5 text-rose-600"></i>Overdue Exeat Alerts</h3>
+          <div id="dash-exeat-overdue-list" class="space-y-1.5 text-xs text-rose-900"></div>
+        </div>
+
+        <!-- Leadership Roll Call Feed -->
+        <div id="dash-rollcall-feed" class="hidden rounded-2xl bg-purple-50 border border-purple-200 p-4 space-y-2 shadow-sm">
+          <h3 class="text-xs font-extrabold text-purple-900 uppercase tracking-wider"><i class="fa-solid fa-clipboard-list mr-1.5 text-purple-600"></i>Submitted Roll Call Records</h3>
+          <div id="dash-rollcall-feed-list" class="space-y-1.5 text-xs text-purple-900"></div>
+        </div>
+
+        <!-- Dues Summary + Occupancy -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="card-surface bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3 lg:col-span-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-[#1E3A6E]"><i class="fa-solid fa-wallet mr-1.5 text-emerald-600"></i>House Dues Collection Summary</h3>
+              <select id="dash-dues-filter" onchange="renderDashboardDues()" class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold outline-none"></select>
+            </div>
+            <div id="dash-dues-summary" class="space-y-3"></div>
+          </div>
+
+          <div class="card-surface bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3 lg:col-span-2">
+            <h3 class="text-sm font-extrabold text-[#1E3A6E]"><i class="fa-solid fa-building mr-1.5 text-[#0EA5E9]"></i>Boarding House Occupancy</h3>
+            <div id="dash-occupancy" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Audit Trail -->
+        <div class="card-surface bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-extrabold text-[#1E3A6E] mb-3"><i class="fa-solid fa-clock-rotate-left mr-1.5 text-slate-500"></i>Recent Activity &amp; Audit Trail</h3>
+          <div id="dash-audit" class="space-y-2 max-h-56 overflow-y-auto text-xs"></div>
+        </div>
+
+        <!-- Leadership Night Roll-Call Submissions -->
+        <div id="dash-rollcall-card" class="hidden card-surface bg-white rounded-2xl p-5 border border-purple-200 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-[#1E3A6E]"><i class="fa-solid fa-clipboard-list mr-1.5 text-purple-600"></i>House Night Roll-Call Submissions</h3>
+              <p class="text-[11px] text-slate-500">Roll-call reports pushed by Housemasters / Mistresses</p>
+            </div>
+            <span id="dash-rollcall-count" class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold">0 Reports</span>
+          </div>
+          <div id="dash-rollcall-list" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
+        </div>
+      </section>
+
+      <!-- STUDENT BIODATA TAB -->
+      <section id="tab-students" class="tab-panel hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-[#1E3A6E]">Student Records &amp; Biodata</h2>
+            <p class="text-xs text-slate-500">Biodata, NHIS details, parent contacts, financial standing &amp; Alumni Archive</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-return-break-stu" onclick="openReturnFromBreakModal()" class="hidden px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"><i class="fa-solid fa-user-check mr-1"></i>Return from Break/Vacation</button>
+            <button type="button" id="btn-rollcall-stu" onclick="openRollCallModal()" class="hidden px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-clipboard-list mr-1"></i>Roll Call</button>
+            <button type="button" id="btn-rollcall-history-stu" onclick="openRollCallHistoryModal()" class="hidden px-3 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-clock-rotate-left mr-1"></i>Roll Call History</button>
+            <button type="button" id="btn-mwf-register-stu" onclick="openMWFRegisterModal()" class="hidden px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-calendar-check mr-1"></i>Day Register</button>
+            <button type="button" id="btn-mwf-history-stu" onclick="openMWFRegisterHistoryModal()" class="hidden px-3 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-book-open mr-1"></i>Register History</button>
+            <button type="button" id="btn-push-rollcall-stu" onclick="pushRollCallToLeadership()" class="hidden px-3 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-paper-plane mr-1"></i>Push Roll Call to Leadership</button>
+            <button type="button" id="btn-promote" onclick="openPromoteModal()" class="hidden px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-graduation-cap mr-1"></i>Promote &amp; New Academic Year</button>
+            <button type="button" id="btn-initiate-transfer" onclick="openHouseTransferModal()" class="hidden px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-right-left mr-1"></i>Initiate Transfer</button>
+            <button type="button" id="btn-import-csv" onclick="openImportStudentsCSVModal()" class="hidden px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-file-import mr-1"></i>Import CSV</button>
+            <button type="button" onclick="exportStudentsCSV()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"><i class="fa-solid fa-file-csv mr-1"></i>Export CSV</button>
+            <button type="button" id="btn-add-student" onclick="openStudentModal()" class="hidden px-3.5 py-2 rounded-xl bg-[#2F5597] hover:bg-[#1E3A6E] text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Add Student</button>
+          </div>
+        </div>
+
+        <div id="transfer-queue-card" class="hidden card-surface bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
+          <h3 class="text-xs font-extrabold text-[#1E3A6E] uppercase tracking-wider">House Transfer / Reassignment Queue</h3>
+          <div id="transfer-queue-list" class="space-y-2 text-xs"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-stu-active" onclick="setStudentView('active')" class="px-3.5 py-1.5 rounded-xl bg-[#2F5597] text-white text-xs font-bold cursor-pointer">Active Students</button>
+          <button type="button" id="btn-stu-archive" onclick="setStudentView('archive')" class="px-3.5 py-1.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Completed / Alumni Archive (<span id="archive-count">0</span>)</button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="stu-search" oninput="renderStudents()" type="text" placeholder="Search name, ID, class, house..." class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs outline-none focus:ring-2 focus:ring-[#0EA5E9]" />
+          <select id="stu-house-filter" onchange="renderStudents()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold outline-none"></select>
+          <select id="stu-residential-filter" onchange="renderStudents()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold outline-none">
+            <option value="All">All Students (Boarding &amp; Day)</option>
+            <option value="Boarding">Boarding Students</option>
+            <option value="Day">Day Students</option>
+          </select>
+          <select id="stu-return-sort" onchange="renderStudents()" class="hidden px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold outline-none">
+            <option value="all">All Return Statuses</option>
+            <option value="on_time">Reported on Expected Date</option>
+            <option value="late">Returned Late</option>
+            <option value="yet_to_report">Yet to Report</option>
+          </select>
+        </div>
+
+        <div class="card-surface bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs min-w-[760px]">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="px-4 py-3">Student</th>
+                <th class="px-4 py-3">Gender / Class</th>
+                <th class="px-4 py-3">House</th>
+                <th class="px-4 py-3">NHIS</th>
+                <th class="px-4 py-3">Parent / Guardian</th>
+                <th class="px-4 py-3">Financial Standing</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="students-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- EXEAT TAB -->
+      <section id="tab-exeats" class="tab-panel hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-[#1E3A6E]">Exeat Management</h2>
+            <p class="text-xs text-slate-500">Issue exeats, print detachable security gate passes, and track overdue returns</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="exportExeatsCSV()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"><i class="fa-solid fa-file-csv mr-1"></i>Export CSV</button>
+            <button type="button" id="btn-new-exeat" onclick="openExeatModal()" class="px-3.5 py-2 rounded-xl bg-[#2F5597] hover:bg-[#1E3A6E] text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Issue Exeat</button>
+          </div>
+        </div>
+        <div class="card-surface bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs min-w-[720px]">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="px-4 py-3">ID / Student</th>
+                <th class="px-4 py-3">House</th>
+                <th class="px-4 py-3">Reason &amp; Destination</th>
+                <th class="px-4 py-3">Due Return</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="exeats-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- DISCIPLINE TAB -->
+      <section id="tab-discipline" class="tab-panel hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-[#1E3A6E]">Discipline &amp; Conduct</h2>
+            <p class="text-xs text-slate-500">Incident logs, sanctions, resolutions, and printable reports</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="exportDisciplineCSV()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"><i class="fa-solid fa-file-csv mr-1"></i>Export CSV</button>
+            <button type="button" id="btn-conf-disc-report" onclick="openConfidentialDisciplineModal()" class="hidden px-3 py-2 rounded-xl bg-[#1E3A6E] hover:bg-[#0d1f4d] text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-user-shield mr-1"></i>Confidential Report</button>
+            <button type="button" onclick="openDisciplineModal()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>New Incident Report</button>
+          </div>
+        </div>
+        <div class="card-surface bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs min-w-[700px]">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="px-4 py-3">Student</th>
+                <th class="px-4 py-3">House</th>
+                <th class="px-4 py-3">Offence</th>
+                <th class="px-4 py-3">Sanction</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="discipline-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SICKBAY TAB -->
+      <section id="tab-sickbay" class="tab-panel hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-[#1E3A6E]">Sickbay / Infirmary Log</h2>
+            <p class="text-xs text-slate-500">Track student visits, NHIS numbers, treatments, and discharges</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="exportSickbayCSV()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"><i class="fa-solid fa-file-csv mr-1"></i>Export CSV</button>
+            <button type="button" onclick="openSickbayModal()" class="px-3.5 py-2 rounded-xl bg-[#0EA5E9] hover:bg-sky-600 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Log Sickbay Visit</button>
+          </div>
+        </div>
+        <div class="card-surface bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs min-w-[700px]">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="px-4 py-3">Student / NHIS</th>
+                <th class="px-4 py-3">House</th>
+                <th class="px-4 py-3">Complaint</th>
+                <th class="px-4 py-3">Treatment</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sickbay-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- HOUSE DUES TAB -->
+      <section id="tab-dues" class="tab-panel hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-[#1E3A6E]">House Dues &amp; Payments</h2>
+            <p class="text-xs text-slate-500">Annual rate: <strong id="dues-rate-label">GH¢ 0</strong> • Record payments &amp; print receipts</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-set-dues-rate" onclick="openSetDuesRateModal()" class="hidden px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-sliders mr-1"></i>Set Rate</button>
+            <button type="button" onclick="exportDuesCSV()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"><i class="fa-solid fa-file-csv mr-1"></i>Export CSV</button>
+            <button type="button" id="btn-record-dues" onclick="openDuesModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>Record Dues Payment</button>
+          </div>
+        </div>
+        <div id="dues-kpi-row" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        <div class="card-surface bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs min-w-[680px]">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="px-4 py-3">Receipt</th>
+                <th class="px-4 py-3">Student</th>
+                <th class="px-4 py-3">House</th>
+                <th class="px-4 py-3">Amount (GH¢)</th>
+                <th class="px-4 py-3">Method</th>
+                <th class="px-4 py-3">Date</th>
+                <th class="px-4 py-3 text-right">Receipt</th>
+              </tr>
+            </thead>
+            <tbody id="dues-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SURCHARGES TAB (Asst. Head Domestic & School Head Only) -->
+      <section id="tab-surcharges" class="tab-panel hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-[#1E3A6E]">Student Surcharges &amp; Payments</h2>
+            <p class="text-xs text-slate-500">Issue surcharges for offences &amp; record payments (visible only to Asst. Head Domestic &amp; School Head)</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportSurchargesCSV()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"><i class="fa-solid fa-file-csv mr-1"></i>Export CSV</button>
+            <button type="button" id="btn-new-surcharge" onclick="openSurchargeModal()" class="hidden px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>New Surcharge</button>
+          </div>
+        </div>
+        <div id="surcharge-kpi-row" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        <div class="card-surface bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs min-w-[740px]">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="px-4 py-3">ID / Student</th>
+                <th class="px-4 py-3">House</th>
+                <th class="px-4 py-3">Description / Offence</th>
+                <th class="px-4 py-3">Amount (GH¢)</th>
+                <th class="px-4 py-3">Date</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="surcharges-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- BOARDING HOUSES TAB -->
+      <section id="tab-houses" class="tab-panel hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-[#1E3A6E]">Boarding Houses &amp; Inspections</h2>
+            <p class="text-xs text-slate-500">Manage houses, housemasters/mistresses, and cleanliness inspection logs</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-create-house" onclick="openCreateHouseModal()" class="hidden px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-building-circle-arrow-right mr-1"></i>New House</button>
+            <button type="button" id="btn-manage-masters" onclick="openMasterModal()" class="hidden px-3 py-2 rounded-xl bg-[#0EA5E9] hover:bg-sky-600 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-user-plus mr-1"></i>Add Housemaster</button>
+            <button type="button" onclick="openInspectionModal()" class="px-3.5 py-2 rounded-xl bg-[#2F5597] hover:bg-[#1E3A6E] text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-clipboard-check mr-1"></i>Log Inspection</button>
+          </div>
+        </div>
+        <div id="houses-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div class="card-surface bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <div class="px-4 py-3 border-b border-slate-100 font-bold text-xs text-[#1E3A6E]">Recent House Inspections</div>
+          <table class="w-full text-left text-xs min-w-[600px]">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="px-4 py-2.5">Date</th>
+                <th class="px-4 py-2.5">House</th>
+                <th class="px-4 py-2.5">Score</th>
+                <th class="px-4 py-2.5">Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="inspections-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MAINTENANCE TAB -->
+      <section id="tab-maintenance" class="tab-panel hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-[#1E3A6E]">School Maintenance</h2>
+            <p class="text-xs text-slate-500">Track repair jobs, estimated costs (GH¢), and completion workflow</p>
+          </div>
+          <button type="button" onclick="openMaintenanceModal()" class="px-3.5 py-2 rounded-xl bg-[#2F5597] hover:bg-[#1E3A6E] text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-plus mr-1"></i>New Maintenance Job</button>
+        </div>
+        <div class="card-surface bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs min-w-[680px]">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="px-4 py-3">Job</th>
+                <th class="px-4 py-3">Location / House</th>
+                <th class="px-4 py-3">Est. Cost (GH¢)</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="maintenance-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Animated Dark Royal Blue Footer -->
+    <footer class="footer-animated mt-auto text-white py-5 px-4 sm:px-6 text-center shadow-inner">
+      <div class="max-w-7xl mx-auto space-y-1 text-xs leading-relaxed relative z-10">
+        <p class="font-extrabold text-sm tracking-wide">Jinijini Senior High School</p>
+        <p class="text-sky-100 font-medium">JINSS HOUSE MANAGEMENT SYSTEM (JINSS-HMS)</p>
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-1 text-[11px]">
+          <span>Developed by: <strong class="font-extrabold text-white">Kenneth Kwame Obeng (O'FRIMPS ITS)</strong></span>
+          <span>Contact: <a href="tel:0541549165" class="font-extrabold text-white hover:underline">0541549165</a>/<a href="tel:0206746522" class="font-extrabold text-white hover:underline">0206746522</a></span>
+          <span>Email: <a href="mailto:irule29march@hotmail.com" class="font-extrabold text-white hover:underline">irule29march@hotmail.com</a></span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card-surface bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-[#1E3A6E] text-white">
+        <h3 id="modal-title" class="text-sm font-extrabold">Modal</h3>
+        <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-[60] space-y-2 pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'jinss_domestic_state_v2';
+    const PENDING_SYNC_KEY = 'jinss_pending_sync_v1';
+    const CREST_CACHE_KEY = 'jinss_official_crest_locked_v1';
+    const OFFICIAL_JINSS_CREST_SRC = (() => {
+      try { return localStorage.getItem(CREST_CACHE_KEY) || ''; } catch (e) { return ''; }
+    })();
+    let lockedCrestSrc = OFFICIAL_JINSS_CREST_SRC;
+
+    function applyLockedCrest(src) {
+      if (src && typeof src === 'string') {
+        lockedCrestSrc = src;
+        try { localStorage.setItem(CREST_CACHE_KEY, src); } catch (e) {}
+      }
+      if (lockedCrestSrc) {
+        const fav = document.getElementById('app-favicon');
+        if (fav) fav.setAttribute('href', lockedCrestSrc);
+        const appleIcon = document.getElementById('app-apple-icon');
+        if (appleIcon) appleIcon.setAttribute('href', lockedCrestSrc);
+      }
+      document.querySelectorAll('img[data-jinss-crest]').forEach((img) => {
+        if (lockedCrestSrc && img.getAttribute('src') !== lockedCrestSrc) {
+          img.setAttribute('src', lockedCrestSrc);
+        }
+      });
+    }
+
+    function lockOfficialCrest() {
+      applyLockedCrest(lockedCrestSrc);
+      if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.getOfficialCrestDataUrl === 'function') {
+        google.script.run
+          .withSuccessHandler(function (dataUrl) {
+            if (dataUrl) applyLockedCrest(dataUrl);
+          })
+          .getOfficialCrestDataUrl();
+      }
+      if (typeof MutationObserver !== 'undefined') {
+        const obs = new MutationObserver(() => {
+          if (!lockedCrestSrc) return;
+          document.querySelectorAll('img[data-jinss-crest]').forEach((img) => {
+            if (img.getAttribute('src') !== lockedCrestSrc) img.setAttribute('src', lockedCrestSrc);
+          });
+        });
+        obs.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['src'] });
+      }
+    }
+
+    let state = null;
+    let studentView = 'active';
+    let activeTab = 'dashboard';
+
+    function defaultState() {
+      return {
+        academicYear: '2026/2027',
+        semester: 'Semester 1',
+        passwords: {},
+        notices: [],
+        duesRate: 100,
+        role: 'asst_head',
+        hmHouse: 'House 1 - Boys',
+        yearGroupBreaks: {},
+        yetToReport: [],
+        vacationReturnLogs: [],
+        rollCalls: [],
+        mwfRegisters: [],
+        houses: [
+          { name: 'House 1 - Boys', gender: 'Male', capacity: 120, master: 'Mr. Daniel Boateng' },
+          { name: 'House 2 - Boys', gender: 'Male', capacity: 120, master: 'Mr. Samuel Asare' },
+          { name: 'House 3 - Boys', gender: 'Male', capacity: 120, master: 'Mr. Joseph Osei' },
+          { name: 'House 1 - Girls', gender: 'Female', capacity: 120, master: 'Mrs. Grace Mensah' },
+          { name: 'House 2 - Girls', gender: 'Female', capacity: 120, master: 'Miss Abigail Owusu' }
+        ],
+        students: [
+          { id: 'JINSS-001', name: 'Kwame Mensah', gender: 'Male', form: 2, cls: '2 Science A', house: 'House 1 - Boys', residentialStatus: 'Boarding', nhis: 'NH-8841201', parent: 'Mr. Kofi Mensah', phone: '0241112233', arrears: 0 },
+          { id: 'JINSS-002', name: 'Kofi Owusu', gender: 'Male', form: 2, cls: '2 Arts 1', house: 'House 2 - Boys', residentialStatus: 'Boarding', nhis: 'NH-7723104', parent: 'Mad. Akua Owusu', phone: '0209988776', arrears: 20 },
+          { id: 'JINSS-003', name: 'Ama Serwaa', gender: 'Female', form: 1, cls: '1 Home 1', house: 'House 1 - Girls', residentialStatus: 'Boarding', nhis: 'NH-6634120', parent: 'Mr. Yaw Serwaa', phone: '0543322110', arrears: 0 },
+          { id: 'JINSS-004', name: 'Asamoah Francis', gender: 'Male', form: 1, cls: '1 Arts 1', house: 'House 1 - Boys', residentialStatus: 'Boarding', nhis: '71546325', parent: 'Mr. Agyei Asamoah', phone: '0541549165', arrears: 0 },
+          { id: 'JINSS-005', name: 'Nti Frederick', gender: 'Male', form: 1, cls: '1 Home 1', house: 'House 1 - Boys', residentialStatus: 'Boarding', nhis: '6745345', parent: 'Mad. Agnes Serwaa', phone: '0206746522', arrears: 0 }
+        ],
+        alumni: [],
+        exeats: [
+          { id: 'EX-2026-001', studentId: 'JINSS-002', studentName: 'Kofi Owusu', house: 'House 2 - Boys', reason: 'Medical Checkup', destination: 'Berekum Holy Family Hospital', dueDate: '2026-12-10', status: 'Out' }
+        ],
+        discipline: [
+          { id: 'DC-2026-001', studentId: 'JINSS-001', studentName: 'Kwame Mensah', house: 'House 1 - Boys', offence: 'Late to prep', sanction: 'Written warning', date: '2026-12-15', status: 'Open' }
+        ],
+        sickbay: [
+          { id: 'SB-2026-001', studentId: 'JINSS-003', studentName: 'Ama Serwaa', nhis: 'NH-6634120', house: 'House 1 - Girls', complaint: 'Mild fever', treatment: 'Paracetamol & rest', parentNotified: 'Yes', date: '2026-12-18', status: 'Active' }
+        ],
+        duesPayments: [
+          { id: 'RCP-001', studentId: 'JINSS-001', studentName: 'Kwame Mensah', house: 'House 1 - Boys', amount: 100, method: 'MoMo', date: '2026-11-12' },
+          { id: 'RCP-002', studentId: 'JINSS-004', studentName: 'Asamoah Francis', house: 'House 1 - Boys', amount: 50, method: 'Cash', date: '2026-11-18' }
+        ],
+        surcharges: [],
+        inspections: [
+          { date: '2026-12-12', house: 'House 1 - Boys', score: 88, remarks: 'Neat dormitories and washrooms.' }
+        ],
+        maintenance: [
+          { id: 'MT-001', title: 'Fix leaking tap', location: 'House 1 - Boys Washroom', cost: 250, status: 'Pending' }
+        ],
+        houseTransfers: [
+          { id: 'TR-2026-001', studentId: 'JINSS-002', studentName: 'Kofi Owusu', fromHouse: 'House 2 - Boys', toHouse: 'House 3 - Boys', reason: 'Balance dormitory occupancy', status: 'Pending AHM Approval', requestedBy: 'Snr. Housemaster/Mistress' }
+        ],
+        weeklyReports: [],
+        masters: [],
+        audit: [
+          { id: 'AUD-1', time: 'System Ready', text: 'JINSS HOUSE MANAGEMENT SYSTEM (JINSS-HMS) initialized.' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) { state = defaultState(); }
+        else { state = Object.assign(defaultState(), JSON.parse(raw)); }
+      } catch (e) {
+        state = defaultState();
+      }
+      if (!state.yearGroupBreaks || typeof state.yearGroupBreaks !== 'object') state.yearGroupBreaks = {};
+      if (!Array.isArray(state.yetToReport)) state.yetToReport = [];
+      if (!Array.isArray(state.vacationReturnLogs)) state.vacationReturnLogs = [];
+      if (!Array.isArray(state.rollCalls)) state.rollCalls = [];
+      if (!Array.isArray(state.mwfRegisters)) state.mwfRegisters = [];
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function (serverRaw) {
+            if (serverRaw) {
+              try {
+                state = Object.assign(defaultState(), JSON.parse(serverRaw));
+                if (!state.yearGroupBreaks || typeof state.yearGroupBreaks !== 'object') state.yearGroupBreaks = {};
+                if (!Array.isArray(state.yetToReport)) state.yetToReport = [];
+                if (!Array.isArray(state.vacationReturnLogs)) state.vacationReturnLogs = [];
+                localStorage.setItem(STORAGE_KEY, serverRaw);
+                populateLoginHouses();
+                if (!document.getElementById('app-shell').classList.contains('hidden')) {
+                  renderAll();
+                }
+              } catch (err) {}
+            }
+          })
+          .loadAppState();
+      }
+    }
+
+    function saveState() {
+      const json = JSON.stringify(state);
+      try { localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        if (navigator.onLine === false) {
+          try { localStorage.setItem(PENDING_SYNC_KEY, '1'); } catch (e) {}
+          return;
+        }
+        try {
+          google.script.run
+            .withSuccessHandler(function () {
+              try { localStorage.removeItem(PENDING_SYNC_KEY); } catch (e) {}
+            })
+            .withFailureHandler(function () {
+              try { localStorage.setItem(PENDING_SYNC_KEY, '1'); } catch (e) {}
+            })
+            .saveAppState(json);
+        } catch (err) {
+          try { localStorage.setItem(PENDING_SYNC_KEY, '1'); } catch (e) {}
+        }
+      }
+    }
+
+    function syncPendingState() {
+      let pending = false;
+      try { pending = localStorage.getItem(PENDING_SYNC_KEY) === '1'; } catch (e) {}
+      if (!pending || navigator.onLine === false) return;
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        const json = localStorage.getItem(STORAGE_KEY) || JSON.stringify(state);
+        try {
+          google.script.run
+            .withSuccessHandler(function () {
+              try { localStorage.removeItem(PENDING_SYNC_KEY); } catch (e) {}
+              toast('Offline records synced online successfully.');
+            })
+            .withFailureHandler(function () {
+              try { localStorage.setItem(PENDING_SYNC_KEY, '1'); } catch (e) {}
+            })
+            .saveAppState(json);
+        } catch (err) {}
+      }
+    }
+
+    window.addEventListener('online', syncPendingState);
+
+    function logAudit(text) {
+      if (!Array.isArray(state.audit)) state.audit = [];
+      state.audit.unshift({ id: 'AUD-' + Date.now(), time: new Date().toLocaleString(), text });
+      if (state.audit.length > 50) state.audit.pop();
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function toast(msg, type = 'success') {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-[#2F5597]' : 'bg-emerald-600';
+      el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold pointer-events-auto`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function roleLabel(r) {
+      return {
+        asst_head: 'Asst. Head Domestic',
+        snr_housemaster: 'Snr. Housemaster/Mistress',
+        headmistress: 'School Head',
+        housemaster: 'Housemaster/Mistress',
+        nurse: 'School Nurse'
+      }[r] || r;
+    }
+
+    function canRecordDues() { return state.role === 'housemaster'; }
+    function canIssueExeat() { return state.role === 'housemaster'; }
+    function canManageMasters() { return state.role === 'asst_head'; }
+    function canAddStudent() { return state.role === 'housemaster'; }
+    function scopedHouse() { return state.role === 'housemaster' ? state.hmHouse : null; }
+
+    function getAllowedTabsForRole(role) {
+      if (role === 'nurse') return ['sickbay'];
+      if (role === 'housemaster') return ['dashboard', 'students', 'exeats', 'discipline', 'dues'];
+      if (role === 'snr_housemaster') return ['dashboard', 'students', 'exeats', 'discipline', 'dues', 'houses'];
+      if (role === 'headmistress') return ['dashboard', 'students', 'exeats', 'discipline', 'dues', 'surcharges', 'houses', 'maintenance'];
+      return ['dashboard', 'students', 'exeats', 'discipline', 'dues', 'surcharges', 'houses', 'maintenance'];
+    }
+
+    // VACATION / BREAKS & REPORTING DATE HELPERS
+    function getYearGroupBreak(form) {
+      const br = state.yearGroupBreaks || {};
+      return br[String(form)] || br[Number(form)] || null;
+    }
+
+    function isStudentYetToReport(studentId) {
+      return Array.isArray(state.yetToReport) && state.yetToReport.includes(studentId);
+    }
+
+    function getYetToReportStudents(house = null) {
+      const ids = new Set(Array.isArray(state.yetToReport) ? state.yetToReport : []);
+      return (state.students || []).filter(s => ids.has(s.id) && (!house || s.house === house));
+    }
+
+    function getStudentReturnRecord(studentId) {
+      return (state.vacationReturnLogs || []).find(r => r.studentId === studentId) || null;
+    }
+
+    function getStudentReturnStatus(student) {
+      if (isStudentYetToReport(student.id)) return 'yet_to_report';
+      const rec = getStudentReturnRecord(student.id);
+      return rec ? rec.returnStatus : 'none';
+    }
+
+    function isReportingDateDue(info) {
+      if (!info || !info.reportingDate) return true;
+      const today = new Date().toISOString().slice(0, 10);
+      return today >= info.reportingDate;
+    }
+
+    function canHousemasterMarkReturn(house = null) {
+      const pending = getYetToReportStudents(house || state.hmHouse);
+      if (!pending.length) return { allowed: false, reason: 'No students are yet to report.' };
+      const blocking = pending
+        .map(s => ({ student: s, br: getYearGroupBreak(s.form) }))
+        .filter(x => x.br && x.br.reportingDate && !isReportingDateDue(x.br));
+      if (blocking.length === pending.length) {
+        const earliest = blocking
+          .map(x => x.br.reportingDate)
+          .sort()[0];
+        return { allowed: false, reason: `Reporting date (${earliest}) is not yet due.` };
+      }
+      return { allowed: true, reason: '' };
+    }
+
+    function getLocalDateTimeValue() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+
+    function openVacationBreaksModal() {
+      if (state.role !== 'asst_head') {
+        toast('Only the Asst. Head Domestic can set vacation or break for a year group.', 'error');
+        return;
+      }
+      const br = state.yearGroupBreaks || {};
+      const today = new Date().toISOString().slice(0, 10);
+      const activeRows = [1, 2, 3].map(f => {
+        const info = br[String(f)];
+        const due = info ? isReportingDateDue(info) : true;
+        return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <span class="font-extrabold text-[#1E3A6E]">Form ${f}</span>
+            ${info
+              ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold ${info.type === 'Vacation' ? 'bg-amber-100 text-amber-800' : 'bg-teal-100 text-teal-800'}">${esc(info.type)}</span>
+                 <span class="text-[10px] text-slate-600 ml-1">Break/Vac: <strong>${esc(info.vacationDate || info.date)}</strong>${info.reportingDate ? ` • Return Due: <strong>${esc(info.reportingDate)}</strong> ${due ? '(Due)' : '(Pending)'}` : ''}${info.note ? ` • ${esc(info.note)}` : ''}</span>`
+              : `<span class="ml-2 text-[10px] text-slate-400">In Session</span>`}
+          </div>
+          ${info ? `<button type="button" onclick="clearYearGroupBreak(${f})" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold cursor-pointer">Clear Sign</button>` : ''}
+        </div>`;
+      }).join('');
+
+      openModal('Vacation & Breaks — Year Group Control', `
+        <form onsubmit="saveYearGroupBreak(event)" class="space-y-3 text-xs">
+          <div class="space-y-1.5">${activeRows}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-200">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Year Group</label>
+              <select id="vb-form" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold">
+                <option value="1">Form 1</option>
+                <option value="2">Form 2</option>
+                <option value="3">Form 3</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Type</label>
+              <select id="vb-type" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold">
+                <option value="Vacation">Vacation</option>
+                <option value="Break">Break</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Break / Vacation Date</label>
+              <input id="vb-vacation-date" type="date" value="${today}" required class="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Expected Return Date</label>
+              <input id="vb-reporting-date" type="date" value="${today}" required class="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Note / Label (Optional)</label>
+            <input id="vb-note" type="text" placeholder="e.g. End of Semester Vacation / Mid-Term Break" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold cursor-pointer">Apply Vacation / Break</button>
+        </form>`);
+    }
+
+    function saveYearGroupBreak(e) {
+      e.preventDefault();
+      if (state.role !== 'asst_head') return;
+      const form = Number(document.getElementById('vb-form').value);
+      const type = document.getElementById('vb-type').value;
+      const vacationDate = document.getElementById('vb-vacation-date').value;
+      const reportingDate = document.getElementById('vb-reporting-date').value;
+      const note = document.getElementById('vb-note').value.trim();
+      const today = new Date().toISOString().slice(0, 10);
+      if (!state.yearGroupBreaks || typeof state.yearGroupBreaks !== 'object') state.yearGroupBreaks = {};
+      state.yearGroupBreaks[String(form)] = { type, vacationDate, reportingDate, note, date: vacationDate || today };
+      if (!Array.isArray(state.yetToReport)) state.yetToReport = [];
+      const setIds = new Set(state.yetToReport);
+      let added = 0;
+      (state.students || []).forEach(s => {
+        if (Number(s.form) === form && !setIds.has(s.id)) {
+          setIds.add(s.id);
+          added++;
+        }
+      });
+      state.yetToReport = [...setIds];
+      logAudit(`Set Form ${form} on ${type} (break/vacation: ${vacationDate}, return due: ${reportingDate})${note ? ` (${note})` : ''}; ${added} student(s) marked yet to report.`);
+      saveState();
+      closeModal();
+      renderAll();
+      toast(`Form ${form} marked on ${type} (Return Due: ${reportingDate}).`);
+    }
+
+    function clearYearGroupBreak(form) {
+      if (state.role !== 'asst_head') return;
+      if (state.yearGroupBreaks && state.yearGroupBreaks[String(form)]) {
+        delete state.yearGroupBreaks[String(form)];
+        logAudit(`Cleared vacation/break sign for Form ${form}.`);
+        saveState();
+        openVacationBreaksModal();
+        renderAll();
+        toast(`Form ${form} break/vacation sign cleared.`);
+      }
+    }
+
+    function openReturnFromBreakModal() {
+      if (state.role !== 'housemaster') {
+        toast('Only Housemasters/Mistresses can record students returning from break or vacation.', 'error');
+        return;
+      }
+      const list = getYetToReportStudents(state.hmHouse);
+      const defaultDt = getLocalDateTimeValue();
+      openModal(`Return from Break / Vacation — ${state.hmHouse}`, `
+        <div class="space-y-3 text-xs">
+          ${list.length ? `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-cyan-50 border border-cyan-200">
+              <label for="ret-datetime" class="font-bold text-cyan-950">Return Date &amp; Time:</label>
+              <input id="ret-datetime" type="datetime-local" value="${defaultDt}" class="px-3 py-1.5 rounded-lg border border-cyan-300 bg-white font-semibold" />
+            </div>
+            <p class="text-slate-600">Select students in <strong>${esc(state.hmHouse)}</strong> who have reported back (enabled once reporting date is due):</p>
+            <div class="space-y-2 max-h-64 overflow-y-auto">
+              ${list.map(s => {
+                const br = getYearGroupBreak(s.form);
+                const due = isReportingDateDue(br);
+                return `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                  <div>
+                    <p class="font-bold text-[#1E3A6E]">${esc(s.name)} <span class="text-[10px] text-slate-500">(${esc(s.id)})</span></p>
+                    <p class="text-[10px] text-slate-500">${esc(s.cls)} • ${br ? `<strong class="text-teal-700">${esc(br.type)}</strong>${br.vacationDate ? ` (${esc(br.vacationDate)})` : ''}${br.reportingDate ? ` • Due: <strong>${esc(br.reportingDate)}</strong>` : ''}` : 'Pending Return'}</p>
+                  </div>
+                  <button type="button" ${due ? '' : 'disabled'} onclick="markStudentReturnedFromBreak('${esc(s.id)}')" class="px-3 py-1.5 rounded-lg ${due ? 'bg-emerald-600 hover:bg-emerald-700 cursor-pointer' : 'bg-slate-300 cursor-not-allowed'} text-white text-[10px] font-bold">${due ? 'Returned' : `Due ${esc(br?.reportingDate || '')}`}</button>
+                </div>`;
+              }).join('')}
+            </div>
+          ` : `<div class="py-8 text-center text-slate-400">All students in ${esc(state.hmHouse)} have reported.</div>`}
+        </div>`);
+    }
+
+    function markStudentReturnedFromBreak(studentId) {
+      if (state.role !== 'housemaster') return;
+      const s = (state.students || []).find(x => x.id === studentId);
+      const br = s ? getYearGroupBreak(s.form) : null;
+      if (br && !isReportingDateDue(br)) {
+        toast(`Reporting date (${br.reportingDate}) is not yet due for Form ${s.form}.`, 'error');
+        return;
+      }
+      const returnedAt = document.getElementById('ret-datetime')?.value || getLocalDateTimeValue();
+      const returnedDate = returnedAt.slice(0, 10);
+      const expectedReturnDate = (br && br.reportingDate) ? br.reportingDate : returnedDate;
+      const returnStatus = returnedDate <= expectedReturnDate ? 'on_time' : 'late';
+
+      state.yetToReport = (state.yetToReport || []).filter(id => id !== studentId);
+      if (!Array.isArray(state.vacationReturnLogs)) state.vacationReturnLogs = [];
+      state.vacationReturnLogs = state.vacationReturnLogs.filter(r => r.studentId !== studentId);
+      if (s) {
+        state.vacationReturnLogs.unshift({
+          studentId: s.id,
+          studentName: s.name,
+          house: s.house,
+          form: s.form,
+          breakType: br ? br.type : 'Break',
+          vacationDate: br ? (br.vacationDate || br.date || '') : '',
+          expectedReturnDate,
+          returnedAt,
+          returnStatus,
+          recordedBy: state.currentUser || roleLabel(state.role),
+          updatedAt: new Date().toLocaleString()
+        });
+        logAudit(`Marked ${s.name} (${s.house}) as returned (${returnStatus === 'on_time' ? 'On Time' : 'Late'}) at ${returnedAt.replace('T', ' ')}.`);
+      }
+      saveState();
+      renderAll();
+      openReturnFromBreakModal();
+      toast(s ? `${s.name} recorded (${returnStatus === 'on_time' ? 'On Time' : 'Late'}).` : 'Student marked as returned.');
+    }
+
+    function openYetToReportModal(selectedHouse = null) {
+      if (state.role === 'nurse') return;
+      if (state.role === 'housemaster') {
+        const list = getYetToReportStudents(state.hmHouse);
+        const houseTotal = (state.students || []).filter(s => s.house === state.hmHouse).length;
+        const reportedCount = Math.max(0, houseTotal - list.length);
+        openModal(`Yet to Report — ${state.hmHouse} (${list.length} • Reported: ${reportedCount}/${houseTotal})`, `
+          <div class="space-y-2.5 text-xs">
+            ${list.length ? list.map(s => {
+              const br = getYearGroupBreak(s.form);
+              const due = isReportingDateDue(br);
+              return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="font-extrabold text-[#1E3A6E]">${esc(s.name)} <span class="text-[10px] text-slate-500">(${esc(s.id)})</span></p>
+                  <p class="text-[11px] text-slate-600">${esc(s.cls)} • Form ${esc(s.form)} • NHIS: ${esc(s.nhis)}</p>
+                  <p class="text-[10px] text-slate-500">Parent: ${esc(s.parent)} • <a href="tel:${esc(s.phone)}" class="text-[#0EA5E9] font-bold hover:underline">${esc(s.phone)}</a></p>
+                  ${br ? `<span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${br.type === 'Vacation' ? 'bg-amber-100 text-amber-800' : 'bg-teal-100 text-teal-800'}">On ${esc(br.type)}${br.vacationDate ? ` (${esc(br.vacationDate)})` : ''}${br.reportingDate ? ` • Due: ${esc(br.reportingDate)}` : ''}</span>` : ''}
+                </div>
+                <button type="button" ${due ? '' : 'disabled'} onclick="markStudentReturnedFromBreak('${esc(s.id)}');openYetToReportModal();" class="px-3 py-1.5 rounded-lg ${due ? 'bg-emerald-600 hover:bg-emerald-700 cursor-pointer' : 'bg-slate-300 cursor-not-allowed'} text-white text-[10px] font-bold">${due ? 'Mark Returned' : `Due ${esc(br?.reportingDate || '')}`}</button>
+              </div>`;
+            }).join('') : '<div class="py-8 text-center text-slate-400">No students in this house are yet to report.</div>'}
+          </div>`);
+        return;
+      }
+
+      // School Head, Asst. Head Domestic, Snr. Housemaster/Mistress: grouped by houses
+      const allPending = getYetToReportStudents();
+      const totalStudents = (state.students || []).length;
+      const totalReported = Math.max(0, totalStudents - allPending.length);
+      if (selectedHouse) {
+        const houseList = allPending.filter(s => s.house === selectedHouse);
+        const houseTotal = (state.students || []).filter(s => s.house === selectedHouse).length;
+        const houseReported = Math.max(0, houseTotal - houseList.length);
+        openModal(`Yet to Report — ${selectedHouse} (${houseList.length} • Reported: ${houseReported}/${houseTotal})`, `
+          <div class="space-y-2.5 text-xs">
+            <button type="button" onclick="openYetToReportModal(null)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-arrow-left mr-1"></i>Back to All Houses</button>
+            ${houseList.length ? houseList.map(s => {
+              const br = getYearGroupBreak(s.form);
+              return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                <p class="font-extrabold text-[#1E3A6E]">${esc(s.name)} <span class="text-[10px] text-slate-500">(${esc(s.id)})</span></p>
+                <p class="text-[11px] text-slate-600">Class: <strong>${esc(s.cls)}</strong> • Form ${esc(s.form)} • NHIS: <strong>${esc(s.nhis)}</strong></p>
+                <p class="text-[10px] text-slate-500">Parent/Guardian: ${esc(s.parent)} • <a href="tel:${esc(s.phone)}" class="text-[#0EA5E9] font-bold hover:underline">${esc(s.phone)}</a></p>
+                ${br ? `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${br.type === 'Vacation' ? 'bg-amber-100 text-amber-800' : 'bg-teal-100 text-teal-800'}">On ${esc(br.type)}${br.vacationDate ? ` (${esc(br.vacationDate)})` : ''}${br.reportingDate ? ` • Due: ${esc(br.reportingDate)}` : ''}</span>` : ''}
+              </div>`;
+            }).join('') : '<div class="py-8 text-center text-slate-400">No students yet to report in this house.</div>'}
+          </div>`);
+        return;
+      }
+
+      const houseCards = state.houses.map(h => {
+        const count = allPending.filter(s => s.house === h.name).length;
+        const hTotal = (state.students || []).filter(s => s.house === h.name).length;
+        const hRep = Math.max(0, hTotal - count);
+        return `<button type="button" onclick="openYetToReportModal('${esc(h.name)}')" class="w-full p-3.5 rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-300 flex items-center justify-between text-left transition cursor-pointer">
+          <div>
+            <p class="font-extrabold text-[#1E3A6E]">${esc(h.name)}</p>
+            <p class="text-[10px] text-slate-500">Master/Mistress: ${esc(h.master)} • Reported: <strong>${hRep}/${hTotal}</strong></p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold ${count > 0 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${count} Yet to Report</span>
+        </button>`;
+      }).join('');
+
+      openModal(`Yet to Report by Boarding House (${allPending.length} Total • Reported: ${totalReported}/${totalStudents})`, `
+        <div class="space-y-2 text-xs">
+          <p class="text-slate-600">Click a boarding house to view students who have not yet reported with their details.</p>
+          ${houseCards}
+        </div>`);
+    }
+
+    function renderReturnRecords() {
+      const card = document.getElementById('dash-return-sort-card');
+      const tbody = document.getElementById('return-records-tbody');
+      const summary = document.getElementById('dash-return-summary');
+      if (!card || !tbody || !summary) return;
+      if (state.role === 'nurse') {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      const sh = scopedHouse();
+      const filterVal = document.getElementById('return-sort-filter')?.value || 'all';
+      const scopedLogs = (state.vacationReturnLogs || []).filter(r => !sh || r.house === sh);
+      const onTimeCount = scopedLogs.filter(r => r.returnStatus === 'on_time').length;
+      const lateCount = scopedLogs.filter(r => r.returnStatus === 'late').length;
+      const scopedTotal = (state.students || []).filter(s => !sh || s.house === sh).length;
+      const yetCount = getYetToReportStudents(sh).length;
+      const reportedCount = Math.max(0, scopedTotal - yetCount);
+      summary.textContent = `Reported: ${reportedCount} / ${scopedTotal} • On Time: ${onTimeCount} • Late: ${lateCount}`;
+
+      const rows = scopedLogs.filter(r => filterVal === 'all' || r.returnStatus === filterVal);
+      tbody.innerHTML = rows.length ? rows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-bold text-[#1E3A6E]">${esc(r.studentName)} <span class="text-[10px] text-slate-400">(${esc(r.studentId)})</span></td>
+          <td class="px-3 py-2">${esc(r.house)}</td>
+          <td class="px-3 py-2">${esc(r.vacationDate || '—')}</td>
+          <td class="px-3 py-2 font-semibold">${esc(r.expectedReturnDate || '—')}</td>
+          <td class="px-3 py-2 font-semibold">${esc((r.returnedAt || '').replace('T', ' '))}</td>
+          <td class="px-3 py-2">
+            ${r.returnStatus === 'late'
+              ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">Returned Late</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">On Time</span>`}
+          </td>
+        </tr>`).join('') : `<tr><td colspan="6" class="px-3 py-5 text-center text-slate-400">No return records match this filter.</td></tr>`;
+    }
+
+    // AUTH
+    function populateLoginHouses() {
+      const sel = document.getElementById('login-house');
+      sel.innerHTML = state.houses.map(h => `<option value="${esc(h.name)}">${esc(h.name)}</option>`).join('');
+    }
+    function onLoginRoleChange() {
+      const role = document.getElementById('login-role').value;
+      document.getElementById('login-house-wrap').classList.toggle('hidden', role !== 'housemaster');
+    }
+    function handleLogin(e) {
+      e.preventDefault();
+      const role = document.getElementById('login-role').value;
+      const username = (document.getElementById('login-username')?.value || '').trim();
+      const pwd = document.getElementById('login-password').value;
+      const err = document.getElementById('login-error');
+      if (!username) {
+        err.textContent = 'Please enter your username.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (!state.passwords || typeof state.passwords !== 'object') state.passwords = {};
+      const expectedPwd = state.passwords[role] || '12345';
+      if (pwd !== expectedPwd) {
+        err.textContent = 'Invalid password. Please try again.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      state.role = role;
+      state.currentUser = username;
+      if (role === 'housemaster') state.hmHouse = document.getElementById('login-house').value || state.houses[0].name;
+      saveState();
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('app-shell').classList.add('flex');
+      const allowed = getAllowedTabsForRole(role);
+      switchTab(allowed[0]);
+      renderAll();
+      toast(`Signed in as ${username} (${roleLabel(role)})`);
+    }
+    function handleLogout() {
+      const userEl = document.getElementById('login-username');
+      if (userEl) userEl.value = '';
+      const pwdEl = document.getElementById('login-password');
+      if (pwdEl) pwdEl.value = '';
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('flex');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+    function setHmHouse(h) {
+      if (state.role === 'housemaster') {
+        toast('You are only permitted to view your assigned house dashboard.', 'error');
+        return;
+      }
+      state.hmHouse = h; saveState(); renderAll();
+    }
+    function setSemester(sem) {
+      state.semester = sem;
+      saveState();
+      renderAll();
+      toast(`Switched to ${sem}`);
+    }
+    function openChangePasswordModal() {
+      openModal('Change Password', `
+        <form onsubmit="saveChangedPassword(event)" class="space-y-3 text-xs">
+          <p class="text-slate-600">Updating password for role: <strong>${esc(roleLabel(state.role))}</strong></p>
+          <input id="cp-current" type="password" placeholder="Current password" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <input id="cp-new" type="password" placeholder="New password (min 4 characters)" minlength="4" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <input id="cp-confirm" type="password" placeholder="Confirm new password" minlength="4" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#2F5597] hover:bg-[#1E3A6E] text-white font-bold cursor-pointer">Update Password</button>
+        </form>`);
+    }
+    function saveChangedPassword(e) {
+      e.preventDefault();
+      if (!state.passwords || typeof state.passwords !== 'object') state.passwords = {};
+      const cur = document.getElementById('cp-current').value;
+      const nw = document.getElementById('cp-new').value;
+      const cf = document.getElementById('cp-confirm').value;
+      const expected = state.passwords[state.role] || '12345';
+      if (cur !== expected) { toast('Current password is incorrect.', 'error'); return; }
+      if (nw !== cf) { toast('New passwords do not match.', 'error'); return; }
+      state.passwords[state.role] = nw;
+      logAudit(`Password updated for ${roleLabel(state.role)}.`);
+      saveState(); closeModal(); toast('Password updated successfully!');
+    }
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      localStorage.setItem('jinss_dark_mode', isDark ? '1' : '0');
+      document.getElementById('dark-mode-icon').className = isDark ? 'fa-solid fa-sun text-amber-300' : 'fa-solid fa-moon';
+    }
+
+    function switchTab(tab) {
+      const allowed = getAllowedTabsForRole(state.role);
+      if (!allowed.includes(tab)) tab = allowed[0];
+      activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tab);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(b => {
+        const t = b.dataset.tab;
+        b.classList.toggle('hidden', !allowed.includes(t));
+        const active = t === tab;
+        b.classList.toggle('bg-[#2F5597]', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('hover:bg-slate-100', !active);
+      });
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+
+    function doPrint(html) {
+      const w = window.open('', '_blank', 'width=850,height=650');
+      if (!w) { toast('Please allow pop-ups to print.', 'error'); return; }
+      w.document.write(`<!DOCTYPE html><html><head><title>Print</title></head><body onload="window.print()">${html}</body></html>`);
+      w.document.close();
+    }
+
+    // DUES HELPERS
+    function getStudentBill(student) {
+      const annual = Number(state.duesRate || 0);
+      const arrears = Number(student.arrears || 0);
+      const total = annual + arrears;
+      const paid = (state.duesPayments || []).filter(p => p.studentId === student.id).reduce((s, p) => s + Number(p.amount || 0), 0);
+      const balance = Math.max(0, total - paid);
+      return { annual, arrears, total, paid, balance };
+    }
+    function getDuesStats(house = 'All') {
+      const stus = state.students.filter(s => house === 'All' || s.house === house);
+      let expected = 0, collected = 0;
+      stus.forEach(s => { const b = getStudentBill(s); expected += b.total; collected += b.paid; });
+      const balance = Math.max(0, expected - collected);
+      const pct = expected > 0 ? Math.min(100, Math.round((collected / expected) * 100)) : 0;
+      return { expected, collected, balance, pct };
+    }
+
+    function renderAll() {
+      document.getElementById('hdr-year-badge').textContent = state.academicYear;
+      document.getElementById('dash-year-text').textContent = state.academicYear;
+      const semSel = document.getElementById('hdr-semester-sel');
+      if (semSel) semSel.value = state.semester || 'Semester 1';
+      document.getElementById('hdr-role-badge').textContent = roleLabel(state.role);
+
+      const hmWrap = document.getElementById('hm-house-scope-wrap');
+      hmWrap.classList.toggle('hidden', state.role !== 'housemaster');
+      if (state.role === 'housemaster') {
+        const hmSel = document.getElementById('hm-house-scope');
+        hmSel.innerHTML = `<option value="${esc(state.hmHouse)}" selected>${esc(state.hmHouse)}</option>`;
+        hmSel.disabled = true;
+      }
+
+      const toggle = (id, show) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !show); };
+      toggle('btn-dash-bill-dues', state.role === 'asst_head');
+      toggle('btn-dash-surcharge', state.role === 'asst_head');
+      toggle('btn-new-surcharge', state.role === 'asst_head');
+      toggle('btn-dash-vacation-breaks', state.role === 'asst_head');
+      toggle('btn-dash-return-break', state.role === 'housemaster');
+      toggle('btn-return-break-stu', state.role === 'housemaster');
+      toggle('stu-return-sort', state.role !== 'nurse');
+      if (state.role === 'housemaster') {
+        const perm = canHousemasterMarkReturn(state.hmHouse);
+        ['btn-dash-return-break', 'btn-return-break-stu'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.disabled = !perm.allowed;
+            el.title = perm.allowed ? 'Mark students who have reported from break/vacation' : perm.reason;
+          }
+        });
+      }
+      toggle('btn-dash-create-hm', state.role === 'asst_head');
+      toggle('btn-post-notice', state.role === 'asst_head' || state.role === 'snr_housemaster' || state.role === 'headmistress');
+      toggle('btn-dash-weekly-report', state.role === 'housemaster');
+      toggle('btn-dash-view-reports', state.role === 'asst_head' || state.role === 'snr_housemaster' || state.role === 'headmistress');
+      toggle('btn-dash-rollcall-history', state.role !== 'nurse');
+      toggle('btn-dash-mwf-register', state.role === 'housemaster');
+      toggle('btn-dash-mwf-history', state.role !== 'nurse');
+      toggle('btn-dash-backup', state.role === 'asst_head' || state.role === 'headmistress');
+      toggle('btn-dash-restore', state.role === 'asst_head' || state.role === 'headmistress');
+      toggle('btn-dash-promote', state.role === 'headmistress');
+      toggle('btn-dash-new-exeat', canIssueExeat());
+      toggle('btn-new-exeat', canIssueExeat());
+      toggle('btn-add-student', canAddStudent());
+      toggle('btn-import-csv', state.role === 'housemaster' || state.role === 'asst_head');
+      toggle('btn-rollcall-stu', state.role === 'housemaster');
+      toggle('btn-rollcall-history-stu', state.role !== 'nurse');
+      toggle('btn-mwf-register-stu', state.role === 'housemaster');
+      toggle('btn-mwf-history-stu', state.role !== 'nurse');
+      toggle('btn-push-rollcall-stu', state.role === 'housemaster');
+      toggle('btn-promote', state.role === 'headmistress');
+      toggle('btn-initiate-transfer', state.role === 'snr_housemaster');
+      toggle('btn-set-dues-rate', state.role === 'asst_head');
+      toggle('btn-record-dues', canRecordDues());
+      toggle('btn-conf-disc-report', state.role === 'asst_head');
+      toggle('btn-create-house', state.role === 'asst_head');
+      toggle('btn-manage-masters', canManageMasters());
+
+      const sf = document.getElementById('stu-house-filter');
+      if (sf) {
+        const cur = sf.value || 'All';
+        if (state.role === 'housemaster') sf.innerHTML = `<option value="${esc(state.hmHouse)}">${esc(state.hmHouse)}</option>`;
+        else sf.innerHTML = `<option value="All">All Houses</option>` + state.houses.map(h => `<option value="${esc(h.name)}" ${cur === h.name ? 'selected' : ''}>${esc(h.name)}</option>`).join('');
+      }
+      const df = document.getElementById('dash-dues-filter');
+      if (df) {
+        const cur = df.value || 'All';
+        if (state.role === 'housemaster') df.innerHTML = `<option value="${esc(state.hmHouse)}">${esc(state.hmHouse)}</option>`;
+        else df.innerHTML = `<option value="All">All Houses</option>` + state.houses.map(h => `<option value="${esc(h.name)}" ${cur === h.name ? 'selected' : ''}>${esc(h.name)}</option>`).join('');
+      }
+
+      renderDashboard();
+      renderReturnRecords();
+      renderStudents();
+      renderTransfers();
+      renderExeats();
+      renderDiscipline();
+      renderSickbay();
+      renderDues();
+      renderSurcharges();
+      renderHouses();
+      renderMaintenance();
+      applyLockedCrest(lockedCrestSrc);
+    }
+
+    function renderDashboard() {
+      const sh = scopedHouse();
+      const stus = state.students.filter(s => !sh || s.house === sh);
+      document.getElementById('kpi-students').textContent = stus.length;
+      document.getElementById('kpi-exeats').textContent = state.exeats.filter(e => e.status === 'Out' && (!sh || e.house === sh)).length;
+      document.getElementById('kpi-discipline').textContent = state.discipline.filter(d => d.status !== 'Resolved' && (!sh || d.house === sh)).length;
+      document.getElementById('kpi-sickbay').textContent = state.sickbay.filter(x => x.status === 'Active' && (!sh || x.house === sh)).length;
+      const yetCount = getYetToReportStudents(sh).length;
+      const reportedCount = Math.max(0, stus.length - yetCount);
+      document.getElementById('kpi-yet-to-report').textContent = yetCount;
+      const repMeta = document.getElementById('kpi-reported-meta');
+      if (repMeta) repMeta.textContent = `Reported: ${reportedCount} / ${stus.length}`;
+      document.getElementById('kpi-maint').textContent = 'GH¢ ' + state.maintenance.reduce((s, m) => s + Number(m.cost || 0), 0).toLocaleString();
+
+      // Year group break / vacation banner
+      const brBanner = document.getElementById('dash-break-banner');
+      const brBadges = document.getElementById('dash-break-badges');
+      if (brBanner && brBadges) {
+        const entries = [1, 2, 3].map(f => ({ form: f, info: getYearGroupBreak(f) })).filter(x => x.info);
+        brBanner.classList.toggle('hidden', !entries.length);
+        if (entries.length) {
+          brBadges.innerHTML = entries.map(({ form, info }) => {
+            const due = isReportingDateDue(info);
+            return `<span class="px-2.5 py-0.5 rounded-full font-bold ${info.type === 'Vacation' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-teal-100 text-teal-900 border border-teal-300'}">Form ${form}: ${esc(info.type)}${info.vacationDate ? ` (${esc(info.vacationDate)})` : ''}${info.reportingDate ? ` • Return: ${esc(info.reportingDate)} (${due ? 'Due' : 'Pending'})` : ''}</span>`;
+          }).join('');
+        }
+      }
+
+      const noticeList = document.getElementById('dash-notice-list');
+      if (noticeList) {
+        const notices = Array.isArray(state.notices) ? state.notices : [];
+        noticeList.innerHTML = notices.length ? notices.slice(0, 5).map(n => `
+          <div class="p-2.5 rounded-xl bg-white border border-sky-100 flex items-start justify-between gap-2">
+            <div><p class="font-semibold text-slate-800">${esc(n.text)}</p><p class="text-[10px] text-slate-500">Posted by <strong>${esc(n.by)}</strong> • ${esc(n.time)}</p></div>
+            ${(state.role === 'asst_head' || state.role === 'snr_housemaster' || state.role === 'headmistress') ? `<button type="button" onclick="deleteNotice('${esc(n.id)}')" class="text-rose-500 hover:text-rose-700 text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-trash"></i></button>` : ''}
+          </div>`).join('') : '<p class="text-slate-400">No announcements posted yet.</p>';
+      }
+
+      const extCard = document.getElementById('dash-exeat-extensions');
+      const extList = document.getElementById('dash-exeat-extensions-list');
+      if (extCard && extList) {
+        const canSeeExt = state.role === 'asst_head' || state.role === 'snr_housemaster' || state.role === 'headmistress';
+        const extended = (state.exeats || []).filter(e => e.extended && e.status === 'Out');
+        extCard.classList.toggle('hidden', !canSeeExt || !extended.length);
+        if (canSeeExt && extended.length) {
+          extList.innerHTML = extended.map(e => `
+            <div class="p-2.5 rounded-xl bg-white/80 border border-amber-200">
+              <i class="fa-solid fa-circle-info text-amber-600 mr-1"></i>
+              <strong>${esc(e.studentName)}</strong> (${esc(e.house)}) was to return on <strong>${esc(e.originalDueDate)}</strong>; their exeat has been extended to <strong>${esc(e.dueDate)}</strong>.
+              <span class="block text-[11px] text-amber-800 mt-0.5">Reason: ${esc(e.extensionReason || 'Not specified')}</span>
+            </div>`).join('');
+        }
+      }
+
+      const ovCard = document.getElementById('dash-exeat-overdue');
+      const ovList = document.getElementById('dash-exeat-overdue-list');
+      if (ovCard && ovList) {
+        const canSeeOv = state.role === 'asst_head' || state.role === 'snr_housemaster' || state.role === 'headmistress';
+        const today = new Date().toISOString().slice(0, 10);
+        const overdue = (state.exeats || []).filter(e => e.status === 'Out' && e.dueDate && e.dueDate < today);
+        ovCard.classList.toggle('hidden', !canSeeOv || !overdue.length);
+        if (canSeeOv && overdue.length) {
+          ovList.innerHTML = overdue.map(e => `
+            <div class="p-2.5 rounded-xl bg-white/80 border border-rose-200">
+              <i class="fa-solid fa-triangle-exclamation text-rose-600 mr-1"></i>
+              <strong>${esc(e.studentName)}</strong> (${esc(e.house)}) was due back on <strong>${esc(e.dueDate)}</strong> and has not been marked Returned.
+            </div>`).join('');
+        }
+      }
+
+      const rcCard = document.getElementById('dash-rollcall-feed');
+      const rcList = document.getElementById('dash-rollcall-feed-list');
+      if (rcCard && rcList) {
+        const canSeeRc = state.role === 'asst_head' || state.role === 'snr_housemaster' || state.role === 'headmistress';
+        const pushed = (state.rollCalls || []).filter(r => r.pushedToLeadership);
+        rcCard.classList.toggle('hidden', !canSeeRc || !pushed.length);
+        if (canSeeRc && pushed.length) {
+          rcList.innerHTML = pushed.slice(0, 10).map(r => `
+            <div class="p-2.5 rounded-xl bg-white/80 border border-purple-200 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <strong>${esc(r.house)}</strong> — ${esc(r.date)}:
+                <span class="text-emerald-700 font-bold">${r.present} Present</span>,
+                <span class="text-rose-700 font-bold">${r.absent} Absent</span>
+              </div>
+              <span class="text-[10px] text-purple-700">Pushed by ${esc(r.recordedBy || 'Housemaster/Mistress')} • ${esc(r.pushedAt || r.time)}</span>
+            </div>`).join('');
+        }
+      }
+
+      renderDashboardDues();
+
+      const occ = document.getElementById('dash-occupancy');
+      occ.innerHTML = state.houses.filter(h => !sh || h.name === sh).map(h => {
+        const count = state.students.filter(s => s.house === h.name).length;
+        const pct = Math.min(100, Math.round((count / (h.capacity || 1)) * 100));
+        return `<div><div class="flex justify-between text-xs font-semibold mb-1"><span>${esc(h.name)}</span><span>${count} / ${h.capacity} (${pct}%)</span></div><div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-[#2F5597] rounded-full" style="width:${pct}%"></div></div></div>`;
+      }).join('');
+
+      document.getElementById('dash-audit').innerHTML = (state.audit || []).slice(0, 15).map(a =>
+        `<div class="flex justify-between gap-2 p-2 rounded-lg bg-slate-50 border border-slate-100"><span>${esc(a.text)}</span><span class="text-[10px] text-slate-400 shrink-0">${esc(a.time)}</span></div>`
+      ).join('');
+
+      renderDashboardRollCalls();
+    }
+
+    function renderDashboardRollCalls() {
+      const card = document.getElementById('dash-rollcall-card');
+      const listEl = document.getElementById('dash-rollcall-list');
+      const cntEl = document.getElementById('dash-rollcall-count');
+      if (!card || !listEl || !cntEl) return;
+      const isLeadership = state.role === 'asst_head' || state.role === 'snr_housemaster' || state.role === 'headmistress';
+      card.classList.toggle('hidden', !isLeadership);
+      if (!isLeadership) return;
+      const pushed = (state.rollCalls || []).filter(r => r.pushedToLeadership);
+      cntEl.textContent = `${pushed.length} Report${pushed.length === 1 ? '' : 's'}`;
+      listEl.innerHTML = pushed.length ? pushed.map(r => {
+        const onExeat = (r.entries || []).filter(x => x.status === 'On Exeat').length;
+        const atSickbay = (r.entries || []).filter(x => x.status === 'At Sickbay').length;
+        return `<div class="p-3 rounded-xl bg-purple-50/60 border border-purple-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="font-extrabold text-[#1E3A6E]">${esc(r.house)} <span class="text-[10px] font-semibold text-slate-500">• ${esc(r.date)}</span></p>
+            <p class="text-[11px] text-slate-600">
+              Present: <strong class="text-emerald-700">${r.present}</strong> •
+              Absent: <strong class="text-rose-700">${r.absent}</strong> •
+              On Exeat: <strong>${onExeat}</strong> •
+              At Sickbay: <strong>${atSickbay}</strong>
+            </p>
+            <p class="text-[10px] text-slate-500">Submitted by <strong>${esc(r.recordedBy)}</strong> • Pushed: ${esc(r.pushedAt || r.time)}</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold">Received</span>
+        </div>`;
+      }).join('') : `<p class="text-slate-400 py-3 text-center">No night roll-call reports have been pushed to leadership yet.</p>`;
+    }
+
+    function openPostNoticeModal() {
+      openModal('Post School-Wide Notice', `
+        <form onsubmit="saveNotice(event)" class="space-y-3 text-xs">
+          <textarea id="nt-text" rows="3" placeholder="Write an announcement for staff..." required class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#2F5597] hover:bg-[#1E3A6E] text-white font-bold cursor-pointer">Post Notice</button>
+        </form>`);
+    }
+    function saveNotice(e) {
+      e.preventDefault();
+      if (!Array.isArray(state.notices)) state.notices = [];
+      const text = document.getElementById('nt-text').value.trim();
+      state.notices.unshift({ id: 'NT-' + Date.now(), text, by: roleLabel(state.role), time: new Date().toLocaleString() });
+      logAudit(`Posted notice: ${text}`); saveState(); closeModal(); renderAll(); toast('Notice posted.');
+    }
+    function deleteNotice(id) {
+      state.notices = (state.notices || []).filter(n => n.id !== id);
+      saveState(); renderAll(); toast('Notice removed.');
+    }
+
+    function renderDashboardDues() {
+      const f = document.getElementById('dash-dues-filter')?.value || (scopedHouse() || 'All');
+      const ds = getDuesStats(f);
+      const collectedPct = ds.pct;
+      const balancePct = 100 - collectedPct;
+      document.getElementById('dash-dues-summary').innerHTML = `
+        <div class="flex flex-col md:flex-row items-center gap-6">
+          <div class="relative w-44 h-44 rounded-full shrink-0 shadow-inner border border-slate-200" style="background: conic-gradient(#10b981 0% ${collectedPct}%, #f43f5e ${collectedPct}% 100%);">
+            <div class="absolute inset-7 rounded-full bg-white flex flex-col items-center justify-center shadow-sm">
+              <span class="text-2xl font-extrabold text-[#1E3A6E]">${collectedPct}%</span>
+              <span class="text-[10px] font-semibold text-slate-500">Collected</span>
+            </div>
+          </div>
+          <div class="flex-1 w-full space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100"><p class="text-[11px] text-emerald-700 font-semibold">Collected</p><p class="text-lg font-extrabold text-emerald-800">GH¢ ${ds.collected.toLocaleString()}</p></div>
+              <div class="p-3 rounded-xl bg-rose-50 border border-rose-100"><p class="text-[11px] text-rose-700 font-semibold">Balance</p><p class="text-lg font-extrabold text-rose-800">GH¢ ${ds.balance.toLocaleString()}</p></div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] text-slate-600 font-semibold">Expected</p><p class="text-lg font-extrabold text-[#1E3A6E]">GH¢ ${ds.expected.toLocaleString()}</p></div>
+            </div>
+            <div class="flex justify-between text-[11px] font-semibold text-slate-600">
+              <span><i class="fa-solid fa-circle text-emerald-500 mr-1"></i>Collected (${collectedPct}%)</span>
+              <span><i class="fa-solid fa-circle text-rose-500 mr-1"></i>Balance (${balancePct}%)</span>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // MONDAY / WEDNESDAY / FRIDAY HOUSE REGISTER (DAY STUDENTS)
+    function getMWFDayName(dateStr) {
+      const d = new Date(`${dateStr}T12:00:00`);
+      const day = d.getDay();
+      if (day === 1) return 'Monday';
+      if (day === 3) return 'Wednesday';
+      if (day === 5) return 'Friday';
+      return null;
+    }
+
+    function openMWFRegisterModal() {
+      if (state.role !== 'housemaster') {
+        toast('Only Housemasters/Mistresses can mark the Day Register.', 'error');
+        return;
+      }
+      const house = state.hmHouse;
+      const today = new Date().toISOString().slice(0, 10);
+      const dateVal = today;
+      const dayName = getMWFDayName(dateVal);
+      const existing = (state.mwfRegisters || []).find(r => r.house === house && r.date === dateVal);
+      const existingMap = new Map((existing?.entries || []).map(x => [x.studentId, x.status]));
+      const stus = (state.students || [])
+        .filter(s => s.house === house && (s.residentialStatus || 'Boarding') === 'Day')
+        .sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+
+      const rows = stus.map(s => {
+        const def = existingMap.get(s.id) === 'Absent' ? 'Absent' : 'Present';
+        return `<div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200">
+          <div><p class="font-bold text-[#1E3A6E]">${esc(s.name)} <span class="ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-800">Day</span></p><p class="text-[10px] text-slate-500">${esc(s.cls)} • ${esc(s.id)}</p></div>
+          <select name="mwf-status" data-stu-id="${esc(s.id)}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold">
+            <option value="Present" ${def === 'Present' ? 'selected' : ''}>Present</option>
+            <option value="Absent" ${def === 'Absent' ? 'selected' : ''}>Absent</option>
+          </select>
+        </div>`;
+      }).join('');
+
+      openModal(`Day Register — ${house}`, `
+        <form onsubmit="saveMWFRegister(event, '${esc(house)}')" class="space-y-3 text-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-teal-50 border border-teal-200">
+            <label class="font-bold text-teal-950">Today's Date (Mon / Wed / Fri • Day Students)</label>
+            <input id="mwf-date" type="date" value="${esc(dateVal)}" min="${esc(today)}" max="${esc(today)}" readonly required class="px-3 py-1.5 rounded-xl border border-teal-300 bg-white font-semibold text-teal-900 cursor-not-allowed" />
+          </div>
+          ${dayName
+            ? `<p class="text-[11px] font-bold text-emerald-700">Today is ${dayName} • Showing ${stus.length} Day student(s) (A–Z)</p>`
+            : `<p class="text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl">Today is not a Monday, Wednesday, or Friday. The Day Register can only be marked on Mondays, Wednesdays, and Fridays (no back dates or future dates allowed).</p>`}
+          <div class="space-y-2 max-h-64 overflow-y-auto">${rows || '<p class="text-slate-400 text-center py-4">No Day students in this house.</p>'}</div>
+          <button type="submit" ${dayName ? '' : 'disabled'} class="w-full py-2.5 rounded-xl ${dayName ? 'bg-teal-700 hover:bg-teal-800 cursor-pointer' : 'bg-slate-300 cursor-not-allowed'} text-white font-bold">Save Day Register</button>
+        </form>`);
+    }
+
+    function saveMWFRegister(e, house) {
+      e.preventDefault();
+      if (state.role !== 'housemaster') return;
+      const today = new Date().toISOString().slice(0, 10);
+      const date = document.getElementById('mwf-date')?.value || '';
+      if (date !== today) {
+        toast('Back dates and future dates are not allowed. You can only mark today\'s register.', 'error');
+        return;
+      }
+      const dayName = getMWFDayName(date);
+      if (!dayName) {
+        toast('Day Register can only be marked on Mondays, Wednesdays, and Fridays.', 'error');
+        return;
+      }
+      if (!Array.isArray(state.mwfRegisters)) state.mwfRegisters = [];
+      const entries = [...document.querySelectorAll('select[name="mwf-status"]')].map(sel => ({
+        studentId: sel.dataset.stuId,
+        status: sel.value
+      }));
+      const present = entries.filter(x => x.status === 'Present').length;
+      const absent = entries.filter(x => x.status === 'Absent').length;
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const dateTime = `${date} ${timeStr}`;
+      const record = {
+        id: 'MWF-' + Date.now(),
+        date,
+        timeStr,
+        dateTime,
+        dayName,
+        house,
+        category: 'Day Students',
+        entries,
+        present,
+        absent,
+        recordedBy: state.currentUser || roleLabel(state.role),
+        savedAt: now.toLocaleString()
+      };
+      state.mwfRegisters = state.mwfRegisters.filter(r => !(r.house === house && r.date === date));
+      state.mwfRegisters.unshift(record);
+      logAudit(`Marked ${dayName} Day Register (${dateTime}) for ${house}: ${present} present, ${absent} absent.`);
+      saveState(); closeModal(); renderAll();
+      toast(`${dayName} Day Register saved (${present} present, ${absent} absent).`);
+    }
+
+    function openMWFRegisterHistoryModal(filterHouse = 'All', filterDay = 'All') {
+      if (state.role === 'nurse') return;
+      const isHM = state.role === 'housemaster';
+      const activeHouse = isHM ? state.hmHouse : filterHouse;
+      const list = (state.mwfRegisters || []).filter(r =>
+        (activeHouse === 'All' || r.house === activeHouse) &&
+        (filterDay === 'All' || r.dayName === filterDay)
+      );
+      openModal(`Day Register History${isHM ? ` — ${state.hmHouse}` : ''}`, `
+        <div class="space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-slate-600">Total records: <strong>${list.length}</strong></p>
+            <div class="flex flex-wrap gap-2">
+              <select onchange="openMWFRegisterHistoryModal('${esc(activeHouse)}', this.value)" class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none">
+                <option value="All" ${filterDay === 'All' ? 'selected' : ''}>All Days (M/W/F)</option>
+                <option value="Monday" ${filterDay === 'Monday' ? 'selected' : ''}>Mondays</option>
+                <option value="Wednesday" ${filterDay === 'Wednesday' ? 'selected' : ''}>Wednesdays</option>
+                <option value="Friday" ${filterDay === 'Friday' ? 'selected' : ''}>Fridays</option>
+              </select>
+              ${isHM ? '' : `
+                <select onchange="openMWFRegisterHistoryModal(this.value, '${esc(filterDay)}')" class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none">
+                  <option value="All" ${activeHouse === 'All' ? 'selected' : ''}>All Houses</option>
+                  ${(state.houses || []).map(h => `<option value="${esc(h.name)}" ${activeHouse === h.name ? 'selected' : ''}>${esc(h.name)}</option>`).join('')}
+                </select>
+              `}
+            </div>
+          </div>
+          <div class="space-y-2.5 max-h-[60vh] overflow-y-auto">
+            ${list.length ? list.map(r => {
+              const onExeat = (r.entries || []).filter(x => x.status === 'On Exeat').length;
+              const atSickbay = (r.entries || []).filter(x => x.status === 'At Sickbay').length;
+              const dtLabel = r.dateTime || `${r.date || ''}${r.timeStr ? ` ${r.timeStr}` : (r.savedAt ? ` • ${r.savedAt}` : '')}`;
+              return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p class="font-extrabold text-[#1E3A6E]">${esc(r.house)} <span class="text-[10px] font-semibold text-teal-700">• ${esc(r.dayName)} (${esc(dtLabel)})</span></p>
+                    <p class="text-[10px] text-slate-500">Marked by: <strong>${esc(r.recordedBy || 'Housemaster/Mistress')}</strong> • Date &amp; Time: <strong>${esc(r.savedAt || dtLabel)}</strong></p>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-bold">${esc(r.dayName)}</span>
+                </div>
+                <p class="text-[11px] text-slate-700">
+                  Present: <strong class="text-emerald-700">${r.present}</strong> •
+                  Absent: <strong class="text-rose-700">${r.absent}</strong> •
+                  On Exeat: <strong>${onExeat}</strong> •
+                  At Sickbay: <strong>${atSickbay}</strong>
+                </p>
+              </div>`;
+            }).join('') : `<div class="py-8 text-center text-slate-400">No Day Register records found.</div>`}
+          </div>
+        </div>`);
+    }
+
+    // HOUSE TRANSFERS
+    function renderTransfers() {
+      const card = document.getElementById('transfer-queue-card');
+      const listEl = document.getElementById('transfer-queue-list');
+      if (!card || !listEl) return;
+      const canSee = state.role === 'asst_head' || state.role === 'snr_housemaster' || state.role === 'headmistress';
+      const list = state.houseTransfers || [];
+      card.classList.toggle('hidden', !canSee || !list.length);
+      if (!canSee || !list.length) return;
+      listEl.innerHTML = list.map(t => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="font-bold text-slate-800">${esc(t.studentName)} (${esc(t.fromHouse)} → ${esc(t.toHouse)})</p>
+            <p class="text-[10px] text-slate-500">Reason: ${esc(t.reason)} • Status: <strong>${esc(t.status)}</strong></p>
+          </div>
+          ${state.role === 'asst_head' && t.status === 'Pending AHM Approval' ? `
+            <div class="flex gap-1.5">
+              <button type="button" onclick="approveTransfer('${esc(t.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold cursor-pointer">Approve</button>
+              <button type="button" onclick="declineTransfer('${esc(t.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold cursor-pointer">Decline</button>
+            </div>` : ''}
+        </div>`).join('');
+    }
+    function approveTransfer(id) {
+      const t = (state.houseTransfers || []).find(x => x.id === id); if (!t) return;
+      t.status = 'Approved';
+      const s = state.students.find(x => x.id === t.studentId);
+      if (s) s.house = t.toHouse;
+      logAudit(`Approved house transfer for ${t.studentName} to ${t.toHouse}.`);
+      saveState(); renderAll(); toast('Transfer approved.');
+    }
+    function declineTransfer(id) {
+      const t = (state.houseTransfers || []).find(x => x.id === id); if (!t) return;
+      t.status = 'Declined';
+      logAudit(`Declined house transfer for ${t.studentName}.`);
+      saveState(); renderAll(); toast('Transfer declined.');
+    }
+
+    // STUDENT BIODATA
+    function setStudentView(view) {
+      studentView = view === 'archive' ? 'archive' : 'active';
+      const btnAct = document.getElementById('btn-stu-active');
+      const btnArc = document.getElementById('btn-stu-archive');
+      if (btnAct && btnArc) {
+        const isActive = studentView === 'active';
+        btnAct.classList.toggle('bg-[#2F5597]', isActive);
+        btnAct.classList.toggle('text-white', isActive);
+        btnAct.classList.toggle('bg-slate-200', !isActive);
+        btnAct.classList.toggle('text-slate-700', !isActive);
+        btnArc.classList.toggle('bg-[#2F5597]', !isActive);
+        btnArc.classList.toggle('text-white', !isActive);
+        btnArc.classList.toggle('bg-slate-200', isActive);
+        btnArc.classList.toggle('text-slate-700', isActive);
+      }
+      renderStudents();
+    }
+
+    function renderStudents() {
+      const tb = document.getElementById('students-tbody');
+      if (!tb) return;
+      const archCount = document.getElementById('archive-count');
+      if (archCount) archCount.textContent = (state.alumni || []).length;
+
+      const sh = scopedHouse();
+      const q = (document.getElementById('stu-search')?.value || '').trim().toLowerCase();
+      const hFilter = document.getElementById('stu-house-filter')?.value || 'All';
+      const rFilter = document.getElementById('stu-residential-filter')?.value || 'All';
+      const retFilter = document.getElementById('stu-return-sort')?.value || 'all';
+
+      const source = studentView === 'archive' ? (state.alumni || []) : (state.students || []);
+      const list = source.filter(s => {
+        if (sh && s.house !== sh) return false;
+        if (hFilter !== 'All' && s.house !== hFilter) return false;
+        if (rFilter !== 'All' && (s.residentialStatus || 'Boarding') !== rFilter) return false;
+        if (retFilter !== 'all' && studentView === 'active' && getStudentReturnStatus(s) !== retFilter) return false;
+        if (q && !`${s.id} ${s.name} ${s.cls} ${s.house} ${s.nhis}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const canEdit = studentView === 'active' && (state.role === 'housemaster' || state.role === 'asst_head');
+      tb.innerHTML = list.length ? list.map(s => {
+        const bill = getStudentBill(s);
+        const res = s.residentialStatus || 'Boarding';
+        const retStatus = studentView === 'active' ? getStudentReturnStatus(s) : 'none';
+        const retBadge = retStatus === 'yet_to_report'
+          ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-bold">Yet to Report</span>`
+          : retStatus === 'late'
+          ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold">Late</span>`
+          : retStatus === 'on_time'
+          ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold">On Time</span>`
+          : '';
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-4 py-3">
+            <div class="flex items-center gap-2.5">
+              ${s.photo ? `<img src="${esc(s.photo)}" alt="${esc(s.name)}" class="w-8 h-8 rounded-lg object-cover border border-slate-200 shrink-0" />` : `<div class="w-8 h-8 rounded-lg bg-[#2F5597]/10 text-[#1E3A6E] font-extrabold flex items-center justify-center text-[11px] shrink-0">${esc((s.name || '?').slice(0, 1).toUpperCase())}</div>`}
+              <div>
+                <div class="font-bold text-[#1E3A6E]">${esc(s.name)} <span class="ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold ${res === 'Day' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}">${esc(res)}</span>${retBadge}</div>
+                <div class="text-[10px] text-slate-500">${esc(s.id)}</div>
+              </div>
+            </div>
+          </td>
+          <td class="px-4 py-3"><div>${esc(s.gender)}</div><div class="text-[10px] text-slate-500">${esc(s.cls)}</div></td>
+          <td class="px-4 py-3">${esc(s.house)}</td>
+          <td class="px-4 py-3 font-mono text-[11px]">${esc(s.nhis || '—')}</td>
+          <td class="px-4 py-3"><div>${esc(s.parent || '—')}</div><div class="text-[10px] text-[#0EA5E9]">${esc(s.phone || '')}</div></td>
+          <td class="px-4 py-3">
+            <div class="font-bold ${bill.balance > 0 ? 'text-rose-700' : 'text-emerald-700'}">${bill.balance > 0 ? `Bal: GH¢ ${bill.balance.toLocaleString()}` : 'Paid'}</div>
+            <div class="text-[10px] text-slate-500">Paid: GH¢ ${bill.paid.toLocaleString()}</div>
+          </td>
+          <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+            ${canRecordDues() && studentView === 'active' ? `<button type="button" onclick="openDuesModal('${esc(s.id)}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer">Pay Dues</button>` : ''}
+            ${canEdit ? `<button type="button" onclick="openEditStudentModal('${esc(s.id)}')" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold cursor-pointer">Edit</button>` : ''}
+            ${canEdit ? `<button type="button" onclick="deleteStudentRecord('${esc(s.id)}')" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-[10px] font-bold cursor-pointer">Delete</button>` : ''}
+          </td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">No students match the current filter.</td></tr>`;
+    }
+
+    // EXEATS
+    function renderExeats() {
+      const tb = document.getElementById('exeats-tbody');
+      if (!tb) return;
+      const sh = scopedHouse();
+      const today = new Date().toISOString().slice(0, 10);
+      const list = (state.exeats || []).filter(e => !sh || e.house === sh);
+      tb.innerHTML = list.length ? list.map(e => {
+        const isOverdue = e.status === 'Out' && e.dueDate && e.dueDate < today;
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-4 py-3"><div class="font-bold">${esc(e.studentName)}</div><div class="text-[10px] text-slate-500">${esc(e.id)}</div></td>
+          <td class="px-4 py-3">${esc(e.house)}</td>
+          <td class="px-4 py-3"><div>${esc(e.reason)}</div><div class="text-[10px] text-slate-500">${esc(e.destination)}</div></td>
+          <td class="px-4 py-3 font-semibold">${esc(e.dueDate)}${isOverdue ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-bold">Overdue</span>` : ''}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full ${e.status === 'Out' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'} text-[10px] font-bold">${esc(e.status)}</span></td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">
+            ${e.status === 'Out' && state.role === 'housemaster' ? `<button type="button" onclick="markExeatReturned('${esc(e.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold cursor-pointer">Return</button>` : ''}
+          </td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">No exeats recorded.</td></tr>`;
+    }
+    function markExeatReturned(id) {
+      const e = (state.exeats || []).find(x => x.id === id); if (!e) return;
+      e.status = 'Returned';
+      logAudit(`Marked exeat returned for ${e.studentName}.`);
+      saveState(); renderAll(); toast('Student marked as returned.');
+    }
+
+    // DISCIPLINE
+    function getAllStudentsForReport() {
+      return [...(state.students || []), ...(state.alumni || [])];
+    }
+    function renderDiscipline() {
+      const tb = document.getElementById('discipline-tbody');
+      if (!tb) return;
+      const sh = scopedHouse();
+      const list = (state.discipline || []).filter(d => !sh || d.house === sh);
+      tb.innerHTML = list.length ? list.map(d => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-bold">${esc(d.studentName)}</td>
+          <td class="px-4 py-3">${esc(d.house)}</td>
+          <td class="px-4 py-3">${esc(d.offence)}</td>
+          <td class="px-4 py-3">${esc(d.sanction)}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full ${d.status === 'Resolved' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'} text-[10px] font-bold">${esc(d.status)}</span></td>
+          <td class="px-4 py-3 text-right">
+            ${d.status !== 'Resolved' ? `<button type="button" onclick="resolveDiscipline('${esc(d.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold cursor-pointer">Resolve</button>` : ''}
+          </td>
+        </tr>`).join('') : `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">No discipline cases logged.</td></tr>`;
+    }
+
+    function filterConfidentialReportStudents() {
+      const q = (document.getElementById('cdr-search')?.value || '').trim().toLowerCase();
+      const sel = document.getElementById('cdr-stu');
+      if (!sel) return;
+      const allStus = getAllStudentsForReport().filter(s => !q || `${s.id} ${s.name} ${s.cls} ${s.house}`.toLowerCase().includes(q));
+      sel.innerHTML = allStus.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.id)} • ${esc(s.house)})</option>`).join('');
+      renderConfidentialDisciplinePreview();
+    }
+
+    function renderConfidentialDisciplinePreview() {
+      const id = document.getElementById('cdr-stu')?.value;
+      const prev = document.getElementById('cdr-preview');
+      if (!prev) return;
+      const s = getAllStudentsForReport().find(x => x.id === id);
+      if (!s) { prev.innerHTML = '<p class="text-slate-400">No matching student found.</p>'; return; }
+      const cases = (state.discipline || []).filter(d => d.studentId === s.id);
+      prev.innerHTML = `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+        <p class="font-bold text-[#1E3A6E]">${esc(s.name)} — ${cases.length} logged case(s)</p>
+        ${cases.length ? cases.map(d => `<p class="text-[11px] text-slate-600">• <strong>${esc(d.date)}:</strong> ${esc(d.offence)} (${esc(d.sanction)}) — <em>${esc(d.status)}</em></p>`).join('') : '<p class="text-[11px] text-emerald-700">Clean disciplinary record.</p>'}
+      </div>`;
+    }
+
+    function printConfidentialDisciplineReport() {
+      if (state.role !== 'asst_head') { toast('Unauthorized action.', 'error'); return; }
+      const id = document.getElementById('cdr-stu')?.value;
+      const s = getAllStudentsForReport().find(x => x.id === id);
+      if (!s) { toast('Please select a valid student.', 'error'); return; }
+      const cases = (state.discipline || []).filter(d => d.studentId === s.id);
+      const rows = cases.length
+        ? cases.map((d, i) => `<tr><td style="padding:6px;border:1px solid #cbd5e1;">${i + 1}</td><td style="padding:6px;border:1px solid #cbd5e1;">${esc(d.date)}</td><td style="padding:6px;border:1px solid #cbd5e1;">${esc(d.offence)}</td><td style="padding:6px;border:1px solid #cbd5e1;">${esc(d.sanction)}</td><td style="padding:6px;border:1px solid #cbd5e1;">${esc(d.status)}</td></tr>`).join('')
+        : `<tr><td colspan="5" style="padding:10px;border:1px solid #cbd5e1;text-align:center;">No disciplinary offences logged in the system for this student.</td></tr>`;
+      logAudit(`Generated confidential disciplinary report for ${s.name} (${s.id}).`); saveState();
+      doPrint(`<div style="border:2px solid #1E3A6E;padding:24px;border-radius:10px;font-family:Inter,Arial,sans-serif;">
+        <div style="text-align:center;margin-bottom:12px;">
+          <span style="display:inline-block;padding:3px 10px;background:#fee2e2;color:#991b1b;font-size:10px;font-weight:800;letter-spacing:1px;border-radius:4px;">STRICTLY CONFIDENTIAL</span>
+          <h2 style="color:#1E3A6E;margin:6px 0 2px;">JINIJINI SENIOR HIGH SCHOOL</h2>
+          <p style="font-size:12px;margin:0;">CUMULATIVE CONFIDENTIAL DISCIPLINARY REPORT</p>
+        </div><hr style="border:1px solid #cbd5e1;margin:12px 0;"/>
+        <p style="font-size:12px;"><strong>Student Name:</strong> ${esc(s.name)} &nbsp;|&nbsp; <strong>Student ID:</strong> ${esc(s.id)} &nbsp;|&nbsp; <strong>Gender:</strong> ${esc(s.gender)}</p>
+        <p style="font-size:12px;"><strong>Class:</strong> ${esc(s.cls)} &nbsp;|&nbsp; <strong>Boarding House:</strong> ${esc(s.house)} &nbsp;|&nbsp; <strong>Date Generated:</strong> ${new Date().toLocaleString()}</p>
+        <p style="font-size:12px;"><strong>Total Logged Cases:</strong> ${cases.length} &nbsp;|&nbsp; <strong>Parent/Guardian:</strong> ${esc(s.parent)} (${esc(s.phone)})</p>
+        <table style="width:100%;border-collapse:collapse;font-size:12px;margin:14px 0;">
+          <thead><tr style="background:#f1f5f9;"><th style="padding:6px;border:1px solid #cbd5e1;text-align:left;">#</th><th style="padding:6px;border:1px solid #cbd5e1;text-align:left;">Date</th><th style="padding:6px;border:1px solid #cbd5e1;text-align:left;">Offence Logged</th><th style="padding:6px;border:1px solid #cbd5e1;text-align:left;">Sanction / Action</th><th style="padding:6px;border:1px solid #cbd5e1;text-align:left;">Status</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div style="margin-top:40px;font-size:11px;display:flex;justify-content:space-between;">
+          <div>_______________________________<br/>Assistant Headmaster (Domestic)<br/><em>Issuing Authority</em></div>
+          <div>_______________________________<br/>Official School Stamp &amp; Date</div>
+        </div>
+      </div>`);
+    }
+
+    // PASSPORT PHOTO AUTO-COMPRESSION (≤ 500KB)
+    function handleStudentPhotoUpload(input, previewId, hiddenId, infoId) {
+      const file = input && input.files ? input.files[0] : null;
+      const infoEl = document.getElementById(infoId);
+      const previewEl = document.getElementById(previewId);
+      const hiddenEl = document.getElementById(hiddenId);
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        toast('Please select a valid image file.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const maxDim = 800;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          let quality = 0.85;
+          let dataUrl = '';
+          let bytes = Infinity;
+          const MAX_BYTES = 500 * 1024;
+          for (let attempt = 0; attempt < 8; attempt++) {
+            canvas.width = w;
+            canvas.height = h;
+            ctx.drawImage(img, 0, 0, w, h);
+            dataUrl = canvas.toDataURL('image/jpeg', quality);
+            bytes = Math.round((dataUrl.length * 3) / 4);
+            if (bytes <= MAX_BYTES) break;
+            if (quality > 0.35) quality -= 0.12;
+            else { w = Math.round(w * 0.8); h = Math.round(h * 0.8); }
+          }
+          if (hiddenEl) hiddenEl.value = dataUrl;
+          if (previewEl) { previewEl.src = dataUrl; previewEl.classList.remove('hidden'); }
+          if (infoEl) infoEl.textContent = `Compressed to ${(bytes / 1024).toFixed(1)} KB (≤ 500 KB).`;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // EDIT & DELETE STUDENT + BULK CSV IMPORT
+    function openEditStudentModal(id) {
+      if (state.role !== 'housemaster' && state.role !== 'asst_head') return;
+      const s = (state.students || []).find(x => x.id === id);
+      if (!s) return;
+      const sh = scopedHouse();
+      openModal(`Edit Student — ${s.name}`, `
+        <form onsubmit="saveEditedStudent(event, '${esc(s.id)}')" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <input id="es-name" value="${esc(s.name)}" required class="px-3 py-2 rounded-xl border border-slate-200 col-span-2" />
+            <select id="es-gender" class="px-3 py-2 rounded-xl border border-slate-200">
+              <option value="Male" ${s.gender === 'Male' ? 'selected' : ''}>Male</option>
+              <option value="Female" ${s.gender === 'Female' ? 'selected' : ''}>Female</option>
+            </select>
+            <input id="es-cls" value="${esc(s.cls)}" required class="px-3 py-2 rounded-xl border border-slate-200" />
+            <select id="es-house" class="px-3 py-2 rounded-xl border border-slate-200">${state.houses.filter(h => !sh || h.name === sh).map(h => `<option value="${esc(h.name)}" ${h.name === s.house ? 'selected' : ''}>${esc(h.name)}</option>`).join('')}</select>
+            <input id="es-nhis" value="${esc(s.nhis)}" required class="px-3 py-2 rounded-xl border border-slate-200" />
+            <div class="col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Residential Status ${state.role === 'asst_head' ? '' : '<span class="text-[10px] font-normal text-slate-500">(Only Asst. Head Domestic can change)</span>'}</label>
+              <select id="es-residential" ${state.role === 'asst_head' ? '' : 'disabled'} class="w-full px-3 py-2 rounded-xl border border-slate-200 ${state.role === 'asst_head' ? '' : 'bg-slate-100 text-slate-500 cursor-not-allowed'}">
+                <option value="Boarding" ${(s.residentialStatus || 'Boarding') === 'Boarding' ? 'selected' : ''}>Boarding</option>
+                <option value="Day" ${(s.residentialStatus || 'Boarding') === 'Day' ? 'selected' : ''}>Day</option>
+              </select>
+            </div>
+            <input id="es-parent" value="${esc(s.parent)}" required class="px-3 py-2 rounded-xl border border-slate-200" />
+            <input id="es-phone" value="${esc(s.phone)}" required class="px-3 py-2 rounded-xl border border-slate-200" />
+            <div class="col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <label class="block font-bold text-slate-700">Update Passport Picture (Auto-compressed to ≤500KB)</label>
+              <input id="es-photo-file" type="file" accept="image/*" onchange="handleStudentPhotoUpload(this, 'es-photo-preview', 'es-photo-data', 'es-photo-info')" class="w-full text-[11px]" />
+              <input id="es-photo-data" type="hidden" value="${esc(s.photo || '')}" />
+              <div class="flex items-center gap-3">
+                <img id="es-photo-preview" src="${esc(s.photo || '')}" class="${s.photo ? '' : 'hidden'} w-14 h-14 rounded-xl object-cover border border-slate-300" alt="Preview" />
+                <span id="es-photo-info" class="text-[10px] text-slate-500">${s.photo ? 'Current photo loaded.' : 'No photo uploaded.'}</span>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#2F5597] hover:bg-[#1E3A6E] text-white font-bold cursor-pointer">Save Changes</button>
+        </form>`);
+    }
+
+    function saveEditedStudent(e, id) {
+      e.preventDefault();
+      const s = (state.students || []).find(x => x.id === id);
+      if (!s) return;
+      s.name = document.getElementById('es-name').value.trim();
+      s.gender = document.getElementById('es-gender').value;
+      s.cls = document.getElementById('es-cls').value.trim();
+      s.form = parseInt(s.cls, 10) || s.form || 1;
+      s.house = document.getElementById('es-house').value;
+      if (state.role === 'asst_head') {
+        const resEl = document.getElementById('es-residential');
+        if (resEl) s.residentialStatus = resEl.value;
+      }
+      s.nhis = document.getElementById('es-nhis').value.trim();
+      s.parent = document.getElementById('es-parent').value.trim();
+      s.phone = document.getElementById('es-phone').value.trim();
+      s.photo = document.getElementById('es-photo-data')?.value || s.photo || '';
+      logAudit(`Updated student record for ${s.name} (${s.id}).`);
+      saveState(); closeModal(); renderAll(); toast('Student record updated.');
+    }
+
+    function deleteStudentRecord(id) {
+      if (state.role !== 'housemaster' && state.role !== 'asst_head') return;
+      const s = (state.students || []).find(x => x.id === id);
+      if (!s) return;
+      openModal('Delete Student Record', `
+        <div class="space-y-4 text-xs">
+          <p class="text-slate-700">Are you sure you want to permanently remove <strong>${esc(s.name)}</strong> (${esc(s.id)}) from <strong>${esc(s.house)}</strong>?</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold cursor-pointer">Cancel</button>
+            <button type="button" onclick="confirmDeleteStudent('${esc(s.id)}')" class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer">Delete</button>
+          </div>
+        </div>`);
+    }
+
+    function confirmDeleteStudent(id) {
+      const s = (state.students || []).find(x => x.id === id);
+      state.students = (state.students || []).filter(x => x.id !== id);
+      logAudit(`Deleted student record: ${s ? s.name : id} (${id}).`);
+      saveState(); closeModal(); renderAll(); toast('Student record deleted.');
+    }
+
+    function openImportStudentsCSVModal() {
+      openModal('Bulk Import Students from CSV', `
+        <form onsubmit="handleImportStudentsCSV(event)" class="space-y-3 text-xs">
+          <p class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-slate-700">
+            CSV columns (with header row):<br/>
+            <code>Name,Gender,Class,House,NHIS,Parent,Phone</code>
+          </p>
+          <input id="csv-stu-file" type="file" accept=".csv,text/csv" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">Import Students</button>
+        </form>`);
+    }
+
+    function handleImportStudentsCSV(e) {
+      e.preventDefault();
+      const file = document.getElementById('csv-stu-file')?.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const lines = String(ev.target.result || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let imported = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+          if (cols.length < 4 || !cols[0]) continue;
+          const id = 'JINSS-' + String(state.students.length + (state.alumni || []).length + 1).padStart(3, '0');
+          const cls = cols[2] || '1 Arts 1';
+          const house = state.role === 'housemaster' ? state.hmHouse : (cols[3] || state.houses[0].name);
+          state.students.unshift({
+            id, name: cols[0], gender: cols[1] || 'Male', form: parseInt(cls, 10) || 1,
+            cls, house, nhis: cols[4] || '', parent: cols[5] || '', phone: cols[6] || '',
+            photo: '', arrears: 0
+          });
+          imported++;
+        }
+        logAudit(`Imported ${imported} student(s) via CSV.`);
+        saveState(); closeModal(); renderAll();
+        toast(`Imported ${imported} student(s).`);
+      };
+      reader.readAsText(file);
+    }
+
+    // MISSING MODAL HANDLERS (Exeat, Discipline, House Transfer, Weekly Report)
+    function openExeatModal() {
+      if (!canIssueExeat()) { toast('Only Housemasters/Mistresses can issue exeats.', 'error'); return; }
+      const stus = state.students.filter(s => s.house === state.hmHouse);
+      const today = new Date().toISOString().slice(0, 10);
+      openModal('Issue New Exeat', `
+        <form onsubmit="saveExeat(event)" class="space-y-3 text-xs">
+          <select id="ex-stu" required class="w-full px-3 py-2 rounded-xl border border-slate-200">${stus.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.cls)})</option>`).join('')}</select>
+          <input id="ex-reason" placeholder="Reason for exeat" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <input id="ex-dest" placeholder="Destination" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Due Return Date</label>
+            <input id="ex-due" type="date" value="${today}" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#2F5597] hover:bg-[#1E3A6E] text-white font-bold cursor-pointer">Issue Exeat</button>
+        </form>`);
+    }
+
+    function saveExeat(e) {
+      e.preventDefault();
+      if (!canIssueExeat()) return;
+      const s = state.students.find(x => x.id === document.getElementById('ex-stu').value);
+      if (!s) return;
+      const id = 'EX-' + new Date().getFullYear() + '-' + String((state.exeats || []).length + 1).padStart(3, '0');
+      state.exeats.unshift({
+        id, studentId: s.id, studentName: s.name, house: s.house,
+        reason: document.getElementById('ex-reason').value.trim(),
+        destination: document.getElementById('ex-dest').value.trim(),
+        dueDate: document.getElementById('ex-due').value,
+        status: 'Out'
+      });
+      logAudit(`Issued exeat (${id}) for ${s.name}.`);
+      saveState(); closeModal(); renderAll(); toast('Exeat issued.');
+    }
+
+    function openDisciplineModal() {
+      const sh = scopedHouse();
+      const stus = state.students.filter(s => !sh || s.house === sh);
+      openModal('New Discipline Incident Report', `
+        <form onsubmit="saveDiscipline(event)" class="space-y-3 text-xs">
+          <select id="dc-stu" required class="w-full px-3 py-2 rounded-xl border border-slate-200">${stus.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.house)})</option>`).join('')}</select>
+          <input id="dc-offence" placeholder="Offence committed" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <input id="dc-sanction" placeholder="Sanction / Action taken" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer">Log Incident</button>
+        </form>`);
+    }
+
+    function saveDiscipline(e) {
+      e.preventDefault();
+      const s = state.students.find(x => x.id === document.getElementById('dc-stu').value);
+      if (!s) return;
+      const id = 'DC-' + new Date().getFullYear() + '-' + String((state.discipline || []).length + 1).padStart(3, '0');
+      state.discipline.unshift({
+        id, studentId: s.id, studentName: s.name, house: s.house,
+        offence: document.getElementById('dc-offence').value.trim(),
+        sanction: document.getElementById('dc-sanction').value.trim(),
+        date: new Date().toISOString().slice(0, 10),
+        status: 'Open'
+      });
+      logAudit(`Logged discipline case (${id}) for ${s.name}.`);
+      saveState(); closeModal(); renderAll(); toast('Incident logged.');
+    }
+
+    function openHouseTransferModal() {
+      if (state.role !== 'snr_housemaster') { toast('Only Snr. Housemaster/Mistress can initiate house transfers.', 'error'); return; }
+      openModal('Initiate House Transfer', `
+        <form onsubmit="saveHouseTransfer(event)" class="space-y-3 text-xs">
+          <select id="tr-stu" required class="w-full px-3 py-2 rounded-xl border border-slate-200">${state.students.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.house)})</option>`).join('')}</select>
+          <select id="tr-to" required class="w-full px-3 py-2 rounded-xl border border-slate-200">${state.houses.map(h => `<option value="${esc(h.name)}">${esc(h.name)}</option>`).join('')}</select>
+          <textarea id="tr-reason" rows="2" placeholder="Reason for transfer..." required class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold cursor-pointer">Submit Request</button>
+        </form>`);
+    }
+
+    function saveHouseTransfer(e) {
+      e.preventDefault();
+      const s = state.students.find(x => x.id === document.getElementById('tr-stu').value);
+      const toHouse = document.getElementById('tr-to').value;
+      if (!s || s.house === toHouse) { toast('Destination house must differ from current house.', 'error'); return; }
+      if (!Array.isArray(state.houseTransfers)) state.houseTransfers = [];
+      const id = 'TR-' + new Date().getFullYear() + '-' + String(state.houseTransfers.length + 1).padStart(3, '0');
+      state.houseTransfers.unshift({
+        id, studentId: s.id, studentName: s.name, fromHouse: s.house, toHouse,
+        reason: document.getElementById('tr-reason').value.trim(),
+        status: 'Pending AHM Approval', requestedBy: roleLabel(state.role)
+      });
+      logAudit(`Initiated house transfer for ${s.name} to ${toHouse}.`);
+      saveState(); closeModal(); renderAll(); toast('Transfer request submitted.');
+    }
+
+    function submitWeeklyReport() {
+      const house = state.hmHouse;
+      const weekEnding = document.getElementById('wr-date')?.value || new Date().toISOString().slice(0, 10);
+      const remarks = document.getElementById('wr-remarks')?.value.trim() || 'All house activities progressed smoothly.';
+      const stus = state.students.filter(s => s.house === house);
+      const ds = getDuesStats(house);
+      if (!Array.isArray(state.weeklyReports)) state.weeklyReports = [];
+      const id = 'WR-' + String(state.weeklyReports.length + 1).padStart(3, '0');
+      state.weeklyReports.unshift({
+        id, house, weekEnding, academicYear: state.academicYear,
+        activeStudents: stus.length,
+        exeatsOut: state.exeats.filter(e => e.house === house && e.status === 'Out').length,
+        exeatsReturned: state.exeats.filter(e => e.house === house && e.status === 'Returned').length,
+        disciplineCount: state.discipline.filter(d => d.house === house).length,
+        sickbayCount: state.sickbay.filter(x => x.house === house).length,
+        duesCollected: ds.collected, duesBalance: ds.balance, duesPct: ds.pct,
+        remarks, submittedAt: new Date().toLocaleString()
+      });
+      logAudit(`Submitted weekly house report (${id}) for ${house}.`);
+      saveState(); closeModal(); renderAll(); toast('Weekly report submitted.');
+    }
+
+    // ROLL CALL / ATTENDANCE SHEET
+    function openRollCallModal() {
+      if (state.role !== 'housemaster') {
+        toast('Only Housemasters/Mistresses can take roll call.', 'error');
+        return;
+      }
+      const house = state.hmHouse;
+      const nowDt = getLocalDateTimeValue();
+      const stus = (state.students || []).filter(s => s.house === house);
+      const rows = stus.map(s => {
+        const onExeat = (state.exeats || []).some(e => e.studentId === s.id && e.status === 'Out');
+        const atSickbay = (state.sickbay || []).some(x => x.studentId === s.id && x.status === 'Active');
+        const def = onExeat ? 'On Exeat' : atSickbay ? 'At Sickbay' : 'Present';
+        return `<div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200">
+          <div><p class="font-bold text-[#1E3A6E]">${esc(s.name)}</p><p class="text-[10px] text-slate-500">${esc(s.cls)} • ${esc(s.id)}</p></div>
+          <select name="rc-status" data-stu-id="${esc(s.id)}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold">
+            <option value="Present" ${def === 'Present' ? 'selected' : ''}>Present</option>
+            <option value="Absent" ${def === 'Absent' ? 'selected' : ''}>Absent</option>
+            <option value="On Exeat" ${def === 'On Exeat' ? 'selected' : ''}>On Exeat</option>
+            <option value="At Sickbay" ${def === 'At Sickbay' ? 'selected' : ''}>At Sickbay</option>
+          </select>
+        </div>`;
+      }).join('');
+      openModal(`Roll Call — ${house}`, `
+        <form onsubmit="saveRollCall(event, '${esc(house)}')" class="space-y-3 text-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-purple-50 border border-purple-200">
+            <label class="font-bold text-purple-950">Current Date &amp; Time</label>
+            <input id="rc-datetime" type="datetime-local" value="${nowDt}" readonly class="px-3 py-1.5 rounded-xl border border-purple-300 bg-white font-semibold text-purple-900" />
+          </div>
+          <div class="space-y-2 max-h-64 overflow-y-auto">${rows || '<p class="text-slate-400 text-center py-4">No students in this house.</p>'}</div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold cursor-pointer">Save Roll Call</button>
+        </form>`);
+    }
+
+    function saveRollCall(e, house) {
+      e.preventDefault();
+      if (!Array.isArray(state.rollCalls)) state.rollCalls = [];
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const dateTime = `${date} ${timeStr}`;
+      const entries = [...document.querySelectorAll('select[name="rc-status"]')].map(sel => ({
+        studentId: sel.dataset.stuId,
+        status: sel.value
+      }));
+      const present = entries.filter(x => x.status === 'Present').length;
+      const absent = entries.filter(x => x.status === 'Absent').length;
+      state.rollCalls.unshift({
+        id: 'RC-' + Date.now(), date, timeStr, dateTime, house, entries, present, absent,
+        pushedToLeadership: false,
+        recordedBy: state.currentUser || roleLabel(state.role),
+        time: now.toLocaleString()
+      });
+      logAudit(`Roll call saved for ${house} (${dateTime}): ${present} present, ${absent} absent.`);
+      saveState(); closeModal(); renderAll(); toast(`Roll call saved (${present} present, ${absent} absent).`);
+    }
+
+    function openRollCallHistoryModal(filterHouse = 'All') {
+      if (state.role === 'nurse') return;
+      const isHM = state.role === 'housemaster';
+      const activeFilter = isHM ? state.hmHouse : filterHouse;
+      const list = (state.rollCalls || []).filter(r => activeFilter === 'All' || r.house === activeFilter);
+      openModal(`Roll Call History${isHM ? ` — ${state.hmHouse}` : ''}`, `
+        <div class="space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-slate-600">Total records: <strong>${list.length}</strong></p>
+            ${isHM ? '' : `
+              <select onchange="openRollCallHistoryModal(this.value)" class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none">
+                <option value="All" ${activeFilter === 'All' ? 'selected' : ''}>All Houses</option>
+                ${(state.houses || []).map(h => `<option value="${esc(h.name)}" ${activeFilter === h.name ? 'selected' : ''}>${esc(h.name)}</option>`).join('')}
+              </select>
+            `}
+          </div>
+          <div class="space-y-2.5 max-h-[60vh] overflow-y-auto">
+            ${list.length ? list.map(r => {
+              const onExeat = (r.entries || []).filter(x => x.status === 'On Exeat').length;
+              const atSickbay = (r.entries || []).filter(x => x.status === 'At Sickbay').length;
+              const dtLabel = r.dateTime || `${r.date || ''}${r.time ? ` • ${r.time}` : ''}`;
+              return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p class="font-extrabold text-[#1E3A6E]">${esc(r.house)} <span class="text-[10px] font-semibold text-slate-500">• ${esc(dtLabel)}</span></p>
+                    <p class="text-[10px] text-slate-500">Recorded by: <strong>${esc(r.recordedBy || 'Housemaster/Mistress')}</strong></p>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.pushedToLeadership ? 'bg-purple-100 text-purple-800' : 'bg-slate-200 text-slate-700'}">${r.pushedToLeadership ? 'Pushed to Leadership' : 'Saved'}</span>
+                </div>
+                <p class="text-[11px] text-slate-700">
+                  Present: <strong class="text-emerald-700">${r.present}</strong> •
+                  Absent: <strong class="text-rose-700">${r.absent}</strong> •
+                  On Exeat: <strong>${onExeat}</strong> •
+                  At Sickbay: <strong>${atSickbay}</strong>
+                </p>
+              </div>`;
+            }).join('') : `<div class="py-8 text-center text-slate-400">No roll call records found.</div>`}
+          </div>
+        </div>`);
+    }
+
+    function pushRollCallToLeadership() {
+      if (state.role !== 'housemaster') {
+        toast('Only Housemasters/Mistresses can push roll call to leadership.', 'error');
+        return;
+      }
+      const list = state.rollCalls || [];
+      const latest = list.find(r => r.house === state.hmHouse);
+      if (!latest) {
+        toast('No saved roll call found for your house. Please take and save a roll call first.', 'error');
+        return;
+      }
+      latest.pushedToLeadership = true;
+      latest.pushedAt = new Date().toLocaleString();
+      logAudit(`Pushed roll call for ${latest.house} (${latest.date}) to leadership dashboard.`);
+      saveState(); renderAll();
+      toast('Roll call pushed to leadership dashboard.');
+    }
+
+    function toggleSportsDropdown() {
+      const val = (document.getElementById('ns-cocurricular')?.value || '').trim().toLowerCase();
+      const wrap = document.getElementById('ns-sports-wrap');
+      if (wrap) wrap.classList.toggle('hidden', !val.includes('sports'));
+    }
+    function saveStudent(e) {
+      e.preventDefault();
+      if (!canAddStudent()) { toast('Only Housemasters/Mistresses can add students to a house.', 'error'); return; }
+      const id = 'JINSS-' + String(state.students.length + (state.alumni || []).length + 1).padStart(3, '0');
+      const cls = document.getElementById('ns-cls').value.trim();
+      const form = parseInt(cls, 10) || 1;
+      const coCurricular = (document.getElementById('ns-cocurricular')?.value || '').trim();
+      const sportsActivities = coCurricular.toLowerCase().includes('sports')
+        ? [...document.querySelectorAll('input[name="ns-sports"]:checked')].map(cb => cb.value)
+        : [];
+      state.students.unshift({
+        id, name: document.getElementById('ns-name').value.trim(),
+        gender: document.getElementById('ns-gender').value, form, cls,
+        house: document.getElementById('ns-house').value,
+        residentialStatus: document.getElementById('ns-residential')?.value || 'Boarding',
+        nhis: document.getElementById('ns-nhis').value.trim(),
+        parent: document.getElementById('ns-parent').value.trim(),
+        phone: document.getElementById('ns-phone').value.trim(),
+        photo: document.getElementById('ns-photo-data')?.value || '',
+        coCurricular, sportsActivities, arrears: 0
+      });
+      logAudit(`Added new student ${id}.`); saveState(); closeModal(); renderAll(); toast('Student added.');
+    }
+
+    function printCurrentWeeklyReport() {
+      const house = state.hmHouse;
+      const weekEnding = document.getElementById('wr-date').value || new Date().toISOString().slice(0, 10);
+      const remarks = document.getElementById('wr-remarks').value.trim() || 'All house activities progressed smoothly.';
+      const stus = state.students.filter(s => s.house === house);
+      const ds = getDuesStats(house);
+      printSavedReportObj({ id: 'DRAFT', house, weekEnding, academicYear: state.academicYear, activeStudents: stus.length, exeatsOut: state.exeats.filter(e => e.house === house && e.status === 'Out').length, exeatsReturned: state.exeats.filter(e => e.house === house && e.status === 'Returned').length, disciplineCount: state.discipline.filter(d => d.house === house).length, sickbayCount: state.sickbay.filter(x => x.house === house).length, duesCollected: ds.collected, duesBalance: ds.balance, duesPct: ds.pct, remarks });
+    }
+
+    function openSubmittedReportsModal(filterHouse = 'All') {
+      const reports = (state.weeklyReports || []).filter(r => filterHouse === 'All' || r.house === filterHouse);
+      openModal('Submitted Weekly House Reports', `
+        <div class="space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-slate-600">Reports submitted by Housemasters/Mistresses (${reports.length})</p>
+            <select onchange="openSubmittedReportsModal(this.value)" class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none">
+              <option value="All" ${filterHouse === 'All' ? 'selected' : ''}>All Houses</option>
+              ${state.houses.map(h => `<option value="${esc(h.name)}" ${filterHouse === h.name ? 'selected' : ''}>${esc(h.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="space-y-2.5 max-h-[60vh] overflow-y-auto">
+            ${reports.length ? reports.map(r => `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p class="font-extrabold text-[#1E3A6E]">${esc(r.house)} <span class="text-[10px] font-semibold text-slate-500">(${esc(r.id)})</span></p>
+                    <p class="text-[10px] text-slate-500">Week Ending: <strong>${esc(r.weekEnding)}</strong> • Submitted: ${esc(r.submittedAt)}</p>
+                  </div>
+                  <button type="button" onclick="printSavedWeeklyReport('${esc(r.id)}')" class="px-2.5 py-1 rounded-lg bg-[#2F5597] text-white text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-print mr-1"></i>Print</button>
+                </div>
+                <p class="text-[11px] text-slate-700">Students: <strong>${r.activeStudents}</strong> • Exeats: <strong>${r.exeatsOut} Out / ${r.exeatsReturned} Ret.</strong> • Discipline: <strong>${r.disciplineCount}</strong> • Sickbay: <strong>${r.sickbayCount}</strong></p>
+                <p class="text-[11px] text-emerald-800">Dues: <strong>GH¢ ${Number(r.duesCollected).toLocaleString()}</strong> collected • Balance: <strong>GH¢ ${Number(r.duesBalance).toLocaleString()}</strong> (${r.duesPct}%)</p>
+                <p class="text-[11px] text-slate-600 bg-white p-2 rounded-lg border border-slate-100"><strong>Remarks:</strong> ${esc(r.remarks)}</p>
+              </div>`).join('') : '<div class="py-8 text-center text-slate-400">No weekly house reports submitted yet.</div>'}
+          </div>
+        </div>`);
+    }
+
+    function printSavedWeeklyReport(id) {
+      const r = (state.weeklyReports || []).find(x => x.id === id); if (!r) return;
+      printSavedReportObj(r);
+    }
+
+    function printSavedReportObj(r) {
+      doPrint(`<div style="border:2px solid #1E3A6E;padding:24px;border-radius:10px;font-family:Inter,Arial,sans-serif;">
+        <h2 style="text-align:center;color:#1E3A6E;margin:0;">JINIJINI SENIOR HIGH SCHOOL</h2>
+        <p style="text-align:center;font-size:12px;margin:4px 0 12px;">WEEKLY HOUSE REPORT — ${esc(r.house)} (${esc(r.academicYear)})</p>
+        <p style="font-size:12px;"><strong>Report ID:</strong> ${esc(r.id)} &nbsp;|&nbsp; <strong>Week Ending:</strong> ${esc(r.weekEnding)}</p><hr/>
+        <table style="width:100%;border-collapse:collapse;font-size:12px;margin:12px 0;">
+          <tr><td style="padding:6px;border:1px solid #cbd5e1;"><strong>Active Students</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${r.activeStudents}</td></tr>
+          <tr><td style="padding:6px;border:1px solid #cbd5e1;"><strong>Exeats (Out / Returned)</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${r.exeatsOut} / ${r.exeatsReturned}</td></tr>
+          <tr><td style="padding:6px;border:1px solid #cbd5e1;"><strong>Discipline / Sickbay</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">${r.disciplineCount} / ${r.sickbayCount}</td></tr>
+          <tr><td style="padding:6px;border:1px solid #cbd5e1;"><strong>House Dues</strong></td><td style="padding:6px;border:1px solid #cbd5e1;">Collected GH¢ ${Number(r.duesCollected).toLocaleString()} | Balance GH¢ ${Number(r.duesBalance).toLocaleString()} (${r.duesPct}%)</td></tr>
+        </table>
+        <p style="font-size:12px;"><strong>Remarks:</strong> ${esc(r.remarks)}</p>
+        <div style="display:flex;justify-content:space-between;margin-top:40px;font-size:11px;">
+          <div>_______________________<br/>Housemaster/Mistress</div>
+          <div>_______________________<br/>Senior Housemaster/Mistress</div>
+          <div>_______________________<br/>Asst. Headmaster (Domestic)</div>
+        </div>
+      </div>`);
+    }
+
+    // CSV & BACKUP
+    function downloadCSV(filename, rows) {
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = filename; a.click();
+    }
+    function exportStudentsCSV() { downloadCSV('jinss_students.csv', [['ID','Name','Gender','Class','House','NHIS','Parent','Phone'], ...state.students.map(s => [s.id,s.name,s.gender,s.cls,s.house,s.nhis,s.parent,s.phone])]); }
+    function exportExeatsCSV() { downloadCSV('jinss_exeats.csv', [['ID','Student','House','Reason','Destination','Due','Status'], ...state.exeats.map(e => [e.id,e.studentName,e.house,e.reason,e.destination,e.dueDate,e.status])]); }
+    function exportDisciplineCSV() { downloadCSV('jinss_discipline.csv', [['ID','Student','House','Offence','Sanction','Date','Status'], ...state.discipline.map(d => [d.id,d.studentName,d.house,d.offence,d.sanction,d.date,d.status])]); }
+    function exportSickbayCSV() { downloadCSV('jinss_sickbay.csv', [['ID','Student','NHIS','House','Complaint','Treatment','Status'], ...state.sickbay.map(x => [x.id,x.studentName,x.nhis,x.house,x.complaint,x.treatment,x.status])]); }
+    function exportDuesCSV() { downloadCSV('jinss_dues.csv', [['Receipt','Student','House','Amount','Method','Date'], ...state.duesPayments.map(p => [p.id,p.studentName,p.house,p.amount,p.method,p.date])]); }
+    function exportSurchargesCSV() { downloadCSV('jinss_surcharges.csv', [['ID','Student','House','Description','Amount','Date','Status'], ...(state.surcharges || []).map(x => [x.id,x.studentName,x.house,x.description,x.amount,x.date,x.status])]); }
+
+    // ADD STUDENT MODAL
+    function openStudentModal() {
+      if (!canAddStudent()) { toast('Only Housemasters/Mistresses can add students.', 'error'); return; }
+      openModal(`Add New Student — ${state.hmHouse}`, `
+        <form onsubmit="saveStudent(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <input id="ns-name" placeholder="Full Name" required class="px-3 py-2 rounded-xl border border-slate-200 col-span-2" />
+            <select id="ns-gender" class="px-3 py-2 rounded-xl border border-slate-200">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+            <input id="ns-cls" placeholder="Class (e.g. 1 Science A)" required class="px-3 py-2 rounded-xl border border-slate-200" />
+            <select id="ns-house" class="px-3 py-2 rounded-xl border border-slate-200">
+              <option value="${esc(state.hmHouse)}">${esc(state.hmHouse)}</option>
+            </select>
+            <select id="ns-residential" class="px-3 py-2 rounded-xl border border-slate-200">
+              <option value="Boarding">Boarding</option>
+              <option value="Day">Day</option>
+            </select>
+            <input id="ns-nhis" placeholder="NHIS Number" required class="px-3 py-2 rounded-xl border border-slate-200 col-span-2" />
+            <input id="ns-parent" placeholder="Parent / Guardian Name" required class="px-3 py-2 rounded-xl border border-slate-200" />
+            <input id="ns-phone" placeholder="Parent Phone" required class="px-3 py-2 rounded-xl border border-slate-200" />
+            <input id="ns-cocurricular" oninput="toggleSportsDropdown()" placeholder="Co-Curricular (e.g. Sports, Choir)" class="px-3 py-2 rounded-xl border border-slate-200 col-span-2" />
+            <div id="ns-sports-wrap" class="hidden col-span-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <p class="font-bold text-slate-700">Select Sporting Activities:</p>
+              <div class="flex flex-wrap gap-3">
+                ${['Football','Athletics','Basketball','Volleyball','Table Tennis','Handball'].map(sp => `<label class="inline-flex items-center gap-1"><input type="checkbox" name="ns-sports" value="${sp}" />${sp}</label>`).join('')}
+              </div>
+            </div>
+            <div class="col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <label class="block font-bold text-slate-700">Passport Picture (Auto-compressed to ≤500KB)</label>
+              <input id="ns-photo-file" type="file" accept="image/*" onchange="handleStudentPhotoUpload(this, 'ns-photo-preview', 'ns-photo-data', 'ns-photo-info')" class="w-full text-[11px]" />
+              <input id="ns-photo-data" type="hidden" value="" />
+              <div class="flex items-center gap-3">
+                <img id="ns-photo-preview" src="" class="hidden w-14 h-14 rounded-xl object-cover border border-slate-300" alt="Preview" />
+                <span id="ns-photo-info" class="text-[10px] text-slate-500">No photo uploaded.</span>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#2F5597] hover:bg-[#1E3A6E] text-white font-bold cursor-pointer">Save Student</button>
+        </form>`);
+    }
+
+    // SICKBAY MODULE
+    function renderSickbay() {
+      const tb = document.getElementById('sickbay-tbody');
+      if (!tb) return;
+      const sh = scopedHouse();
+      const list = (state.sickbay || []).filter(x => !sh || x.house === sh);
+      tb.innerHTML = list.length ? list.map(x => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3"><div class="font-bold text-[#1E3A6E]">${esc(x.studentName)}</div><div class="text-[10px] text-slate-500">NHIS: ${esc(x.nhis)}${x.referralHospital ? ` • Ref: ${esc(x.referralHospital)}` : ''}</div></td>
+          <td class="px-4 py-3">${esc(x.house)}</td>
+          <td class="px-4 py-3">${esc(x.complaint)}</td>
+          <td class="px-4 py-3">${esc(x.treatment)}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full ${x.status === 'Discharged' ? 'bg-emerald-100 text-emerald-800' : x.status === 'Referred' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'} text-[10px] font-bold">${esc(x.status)}</span></td>
+          <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+            ${x.status === 'Active' ? `<button type="button" onclick="openReferSickbayModal('${esc(x.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold cursor-pointer">Refer</button>` : ''}
+            ${x.status !== 'Discharged' ? `<button type="button" onclick="dischargeSickbay('${esc(x.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer">Discharge</button>` : ''}
+          </td>
+        </tr>`).join('') : `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">No sickbay visits logged.</td></tr>`;
+    }
+    function openSickbayModal() {
+      const sh = scopedHouse();
+      const stus = (state.students || []).filter(s => !sh || s.house === sh);
+      openModal('Log Sickbay Visit', `
+        <form onsubmit="saveSickbayVisit(event)" class="space-y-3 text-xs">
+          <input id="sb-search" type="text" oninput="filterSickbayStudents()" placeholder="Search student by name, ID, or NHIS..." class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <select id="sb-stu" required class="w-full px-3 py-2 rounded-xl border border-slate-200">${stus.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.id)} • NHIS: ${esc(s.nhis)})</option>`).join('')}</select>
+          <input id="sb-complaint" placeholder="Complaint / Symptoms" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <input id="sb-treatment" placeholder="Treatment Given" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <select id="sb-notified" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+            <option value="Yes">Parent Notified: Yes</option>
+            <option value="No">Parent Notified: No</option>
+          </select>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0EA5E9] hover:bg-sky-600 text-white font-bold cursor-pointer">Save Visit</button>
+        </form>`);
+    }
+    function filterSickbayStudents() {
+      const q = (document.getElementById('sb-search')?.value || '').trim().toLowerCase();
+      const sh = scopedHouse();
+      const sel = document.getElementById('sb-stu');
+      if (!sel) return;
+      const stus = (state.students || []).filter(s => (!sh || s.house === sh) && (!q || `${s.id} ${s.name} ${s.nhis}`.toLowerCase().includes(q)));
+      sel.innerHTML = stus.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.id)} • NHIS: ${esc(s.nhis)})</option>`).join('');
+    }
+    function saveSickbayVisit(e) {
+      e.preventDefault();
+      const s = state.students.find(x => x.id === document.getElementById('sb-stu').value);
+      if (!s) return;
+      const id = 'SB-' + new Date().getFullYear() + '-' + String((state.sickbay || []).length + 1).padStart(3, '0');
+      state.sickbay.unshift({
+        id, studentId: s.id, studentName: s.name, nhis: s.nhis, house: s.house,
+        complaint: document.getElementById('sb-complaint').value.trim(),
+        treatment: document.getElementById('sb-treatment').value.trim(),
+        parentNotified: document.getElementById('sb-notified').value,
+        date: new Date().toISOString().slice(0, 10), status: 'Active'
+      });
+      logAudit(`Logged sickbay visit (${id}) for ${s.name}.`);
+      saveState(); closeModal(); renderAll(); toast('Sickbay visit logged.');
+    }
+    function openReferSickbayModal(id) {
+      openModal('Refer Student to Hospital', `
+        <form onsubmit="saveSickbayReferral(event, '${esc(id)}')" class="space-y-3 text-xs">
+          <input id="sbr-hosp" placeholder="Hospital / Clinic Name" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <textarea id="sbr-notes" rows="2" placeholder="Referral notes..." class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer">Mark as Referred</button>
+        </form>`);
+    }
+    function saveSickbayReferral(e, id) {
+      e.preventDefault();
+      const x = (state.sickbay || []).find(i => i.id === id); if (!x) return;
+      x.status = 'Referred';
+      x.referralHospital = document.getElementById('sbr-hosp').value.trim();
+      x.referralNotes = document.getElementById('sbr-notes').value.trim();
+      logAudit(`Referred ${x.studentName} to ${x.referralHospital}.`);
+      saveState(); closeModal(); renderAll(); toast('Student marked as referred.');
+    }
+    function dischargeSickbay(id) {
+      const x = (state.sickbay || []).find(i => i.id === id); if (!x) return;
+      x.status = 'Discharged';
+      logAudit(`Discharged ${x.studentName} from sickbay.`);
+      saveState(); renderAll(); toast('Student discharged.');
+    }
+
+    // HOUSE DUES MODULE
+    function renderDues() {
+      const rateLbl = document.getElementById('dues-rate-label');
+      if (rateLbl) rateLbl.textContent = `GH¢ ${Number(state.duesRate || 0).toLocaleString()}`;
+      const sh = scopedHouse();
+      const ds = getDuesStats(sh || 'All');
+      const kpiRow = document.getElementById('dues-kpi-row');
+      if (kpiRow) {
+        kpiRow.innerHTML = `
+          <div class="card-surface bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><p class="text-[11px] text-slate-500 font-semibold">Total Expected</p><p class="text-xl font-extrabold text-[#1E3A6E]">GH¢ ${ds.expected.toLocaleString()}</p></div>
+          <div class="card-surface bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><p class="text-[11px] text-emerald-700 font-semibold">Collected (${ds.pct}%)</p><p class="text-xl font-extrabold text-emerald-700">GH¢ ${ds.collected.toLocaleString()}</p></div>
+          <div class="card-surface bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><p class="text-[11px] text-rose-700 font-semibold">Balance Outstanding</p><p class="text-xl font-extrabold text-rose-700">GH¢ ${ds.balance.toLocaleString()}</p></div>`;
+      }
+      const tb = document.getElementById('dues-tbody');
+      if (!tb) return;
+      const list = (state.duesPayments || []).filter(p => !sh || p.house === sh);
+      tb.innerHTML = list.length ? list.map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-bold">${esc(p.id)}</td>
+          <td class="px-4 py-3 font-semibold text-[#1E3A6E]">${esc(p.studentName)}</td>
+          <td class="px-4 py-3">${esc(p.house)}</td>
+          <td class="px-4 py-3 font-bold text-emerald-700">GH¢ ${Number(p.amount).toLocaleString()}</td>
+          <td class="px-4 py-3">${esc(p.method)}</td>
+          <td class="px-4 py-3">${esc(p.date)}</td>
+          <td class="px-4 py-3 text-right"><button type="button" onclick="printDuesReceipt('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-[#2F5597] text-white text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-print mr-1"></i>Print</button></td>
+        </tr>`).join('') : `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">No dues payments recorded.</td></tr>`;
+    }
+    function openSetDuesRateModal() {
+      if (state.role !== 'asst_head') { toast('Only Asst. Head Domestic can set dues rate.', 'error'); return; }
+      openModal('Set Annual House Dues Rate', `
+        <form onsubmit="saveDuesRate(event)" class="space-y-3 text-xs">
+          <label class="block font-bold text-slate-700">Annual House Dues per Student (GH¢)</label>
+          <input id="dr-rate" type="number" min="0" step="0.01" value="${Number(state.duesRate || 0)}" required class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">Update Dues Rate</button>
+        </form>`);
+    }
+    function saveDuesRate(e) {
+      e.preventDefault();
+      state.duesRate = Number(document.getElementById('dr-rate').value || 0);
+      logAudit(`Updated annual house dues rate to GH¢ ${state.duesRate}.`);
+      saveState(); closeModal(); renderAll(); toast('House dues rate updated.');
+    }
+    function openDuesModal(studentId = '') {
+      if (!canRecordDues()) { toast('Only Housemasters/Mistresses can record dues payments.', 'error'); return; }
+      const stus = state.students.filter(s => s.house === state.hmHouse);
+      openModal('Record House Dues Payment', `
+        <form onsubmit="saveDuesPayment(event)" class="space-y-3 text-xs">
+          <select id="dp-stu" required class="w-full px-3 py-2 rounded-xl border border-slate-200">${stus.map(s => `<option value="${esc(s.id)}" ${s.id === studentId ? 'selected' : ''}>${esc(s.name)} (Bal: GH¢ ${getStudentBill(s).balance})</option>`).join('')}</select>
+          <input id="dp-amount" type="number" min="1" step="0.01" placeholder="Amount Paid (GH¢)" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <select id="dp-method" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+            <option value="Cash">Cash</option>
+            <option value="MoMo">Mobile Money (MoMo)</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+          </select>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">Save Payment</button>
+        </form>`);
+    }
+    function saveDuesPayment(e) {
+      e.preventDefault();
+      const s = state.students.find(x => x.id === document.getElementById('dp-stu').value);
+      if (!s) return;
+      const amount = Number(document.getElementById('dp-amount').value || 0);
+      const id = 'RCP-' + String((state.duesPayments || []).length + 1).padStart(3, '0');
+      state.duesPayments.unshift({
+        id, studentId: s.id, studentName: s.name, house: s.house, amount,
+        method: document.getElementById('dp-method').value,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      logAudit(`Recorded dues payment ${id} (GH¢ ${amount}) for ${s.name}.`);
+      saveState(); closeModal(); renderAll(); toast('Payment recorded.');
+    }
+    function printDuesReceipt(id) {
+      const p = (state.duesPayments || []).find(x => x.id === id); if (!p) return;
+      doPrint(`<div style="border:2px solid #1E3A6E;padding:24px;border-radius:10px;font-family:Inter,Arial,sans-serif;max-width:520px;margin:auto;">
+        <h2 style="text-align:center;color:#1E3A6E;margin:0;">JINIJINI SENIOR HIGH SCHOOL</h2>
+        <p style="text-align:center;font-size:12px;margin:4px 0 12px;">OFFICIAL HOUSE DUES RECEIPT</p><hr/>
+        <p style="font-size:13px;"><strong>Receipt No:</strong> ${esc(p.id)}</p>
+        <p style="font-size:13px;"><strong>Student:</strong> ${esc(p.studentName)} (${esc(p.studentId)})</p>
+        <p style="font-size:13px;"><strong>House:</strong> ${esc(p.house)}</p>
+        <p style="font-size:13px;"><strong>Amount Paid:</strong> GH¢ ${Number(p.amount).toLocaleString()}</p>
+        <p style="font-size:13px;"><strong>Method:</strong> ${esc(p.method)} &nbsp;|&nbsp; <strong>Date:</strong> ${esc(p.date)}</p>
+        <div style="margin-top:36px;font-size:11px;text-align:right;">_______________________<br/>Housemaster/Mistress</div>
+      </div>`);
+    }
+
+    // SURCHARGES MODULE
+    function renderSurcharges() {
+      const list = state.surcharges || [];
+      const total = list.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const paid = list.filter(x => x.status === 'Paid').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const kpi = document.getElementById('surcharge-kpi-row');
+      if (kpi) {
+        kpi.innerHTML = `
+          <div class="card-surface bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><p class="text-[11px] text-slate-500 font-semibold">Total Issued</p><p class="text-xl font-extrabold text-[#1E3A6E]">GH¢ ${total.toLocaleString()}</p></div>
+          <div class="card-surface bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><p class="text-[11px] text-emerald-700 font-semibold">Collected</p><p class="text-xl font-extrabold text-emerald-700">GH¢ ${paid.toLocaleString()}</p></div>
+          <div class="card-surface bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><p class="text-[11px] text-rose-700 font-semibold">Unpaid</p><p class="text-xl font-extrabold text-rose-700">GH¢ ${(total - paid).toLocaleString()}</p></div>`;
+      }
+      const tb = document.getElementById('surcharges-tbody');
+      if (!tb) return;
+      tb.innerHTML = list.length ? list.map(x => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3"><div class="font-bold text-[#1E3A6E]">${esc(x.studentName)}</div><div class="text-[10px] text-slate-500">${esc(x.id)}</div></td>
+          <td class="px-4 py-3">${esc(x.house)}</td>
+          <td class="px-4 py-3">${esc(x.description)}</td>
+          <td class="px-4 py-3 font-bold">GH¢ ${Number(x.amount).toLocaleString()}</td>
+          <td class="px-4 py-3">${esc(x.date)}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full ${x.status === 'Paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'} text-[10px] font-bold">${esc(x.status)}</span></td>
+          <td class="px-4 py-3 text-right">
+            ${x.status !== 'Paid' && state.role === 'asst_head' ? `<button type="button" onclick="markSurchargePaid('${esc(x.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold cursor-pointer">Pay</button>` : ''}
+          </td>
+        </tr>`).join('') : `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">No surcharges issued.</td></tr>`;
+    }
+    function openSurchargeModal() {
+      if (state.role !== 'asst_head') { toast('Only Asst. Head Domestic can issue surcharges.', 'error'); return; }
+      openModal('Issue New Surcharge', `
+        <form onsubmit="saveSurcharge(event)" class="space-y-3 text-xs">
+          <select id="sc-stu" required class="w-full px-3 py-2 rounded-xl border border-slate-200">${state.students.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.house)})</option>`).join('')}</select>
+          <input id="sc-desc" placeholder="Offence / Description" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <input id="sc-amount" type="number" min="1" step="0.01" placeholder="Amount (GH¢)" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer">Save Surcharge</button>
+        </form>`);
+    }
+    function saveSurcharge(e) {
+      e.preventDefault();
+      const s = state.students.find(x => x.id === document.getElementById('sc-stu').value);
+      if (!s) return;
+      if (!Array.isArray(state.surcharges)) state.surcharges = [];
+      const id = 'SC-' + String(state.surcharges.length + 1).padStart(3, '0');
+      state.surcharges.unshift({
+        id, studentId: s.id, studentName: s.name, house: s.house,
+        description: document.getElementById('sc-desc').value.trim(),
+        amount: Number(document.getElementById('sc-amount').value || 0),
+        date: new Date().toISOString().slice(0, 10), status: 'Unpaid'
+      });
+      logAudit(`Issued surcharge ${id} to ${s.name}.`);
+      saveState(); closeModal(); renderAll(); toast('Surcharge issued.');
+    }
+    function markSurchargePaid(id) {
+      const x = (state.surcharges || []).find(i => i.id === id); if (!x) return;
+      x.status = 'Paid';
+      logAudit(`Marked surcharge ${id} paid for ${x.studentName}.`);
+      saveState(); renderAll(); toast('Surcharge marked paid.');
+    }
+
+    // BOARDING HOUSES & INSPECTIONS
+    function renderHouses() {
+      const grid = document.getElementById('houses-grid');
+      if (grid) {
+        grid.innerHTML = (state.houses || []).map(h => {
+          const count = state.students.filter(s => s.house === h.name).length;
+          return `<div class="card-surface bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div><h3 class="font-extrabold text-[#1E3A6E]">${esc(h.name)}</h3><p class="text-[11px] text-slate-500">${esc(h.gender)} • Capacity: ${h.capacity}</p></div>
+              <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold">${count} Students</span>
+            </div>
+            <p class="text-xs text-slate-700">Master/Mistress: <strong>${esc(h.master || 'Unassigned')}</strong></p>
+          </div>`;
+        }).join('');
+      }
+      const tb = document.getElementById('inspections-tbody');
+      if (tb) {
+        const list = state.inspections || [];
+        tb.innerHTML = list.length ? list.map(i => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2.5">${esc(i.date)}</td>
+            <td class="px-4 py-2.5 font-semibold">${esc(i.house)}</td>
+            <td class="px-4 py-2.5 font-bold text-emerald-700">${esc(i.score)} / 100</td>
+            <td class="px-4 py-2.5">${esc(i.remarks)}</td>
+          </tr>`).join('') : `<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">No inspections logged.</td></tr>`;
+      }
+    }
+    function openCreateHouseModal() {
+      if (state.role !== 'asst_head') return;
+      openModal('Create New Boarding House', `
+        <form onsubmit="saveNewHouse(event)" class="space-y-3 text-xs">
+          <input id="nh-name" placeholder="House Name (e.g. House 4 - Boys)" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <select id="nh-gender" class="w-full px-3 py-2 rounded-xl border border-slate-200"><option value="Male">Male</option><option value="Female">Female</option></select>
+          <input id="nh-cap" type="number" min="10" value="120" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <input id="nh-master" placeholder="Housemaster/Mistress Name" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">Create House</button>
+        </form>`);
+    }
+    function saveNewHouse(e) {
+      e.preventDefault();
+      state.houses.push({
+        name: document.getElementById('nh-name').value.trim(),
+        gender: document.getElementById('nh-gender').value,
+        capacity: Number(document.getElementById('nh-cap').value || 120),
+        master: document.getElementById('nh-master').value.trim() || 'Unassigned'
+      });
+      logAudit(`Created new boarding house.`);
+      saveState(); closeModal(); renderAll(); toast('Boarding house created.');
+    }
+    function openMasterModal() {
+      if (!canManageMasters()) return;
+      openModal('Assign Housemaster / Mistress', `
+        <form onsubmit="saveMasterAssignment(event)" class="space-y-3 text-xs">
+          <select id="mm-house" class="w-full px-3 py-2 rounded-xl border border-slate-200">${state.houses.map(h => `<option value="${esc(h.name)}">${esc(h.name)}</option>`).join('')}</select>
+          <input id="mm-name" placeholder="Housemaster/Mistress Full Name" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0EA5E9] hover:bg-sky-600 text-white font-bold cursor-pointer">Save Assignment</button>
+        </form>`);
+    }
+    function saveMasterAssignment(e) {
+      e.preventDefault();
+      const hName = document.getElementById('mm-house').value;
+      const mName = document.getElementById('mm-name').value.trim();
+      const h = state.houses.find(x => x.name === hName);
+      if (h) h.master = mName;
+      logAudit(`Assigned ${mName} to ${hName}.`);
+      saveState(); closeModal(); renderAll(); toast('Housemaster/Mistress assigned.');
+    }
+    function openInspectionModal() {
+      openModal('Log House Inspection', `
+        <form onsubmit="saveInspection(event)" class="space-y-3 text-xs">
+          <select id="in-house" class="w-full px-3 py-2 rounded-xl border border-slate-200">${state.houses.map(h => `<option value="${esc(h.name)}">${esc(h.name)}</option>`).join('')}</select>
+          <input id="in-score" type="number" min="0" max="100" value="85" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <textarea id="in-remarks" rows="2" placeholder="Remarks..." required class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#2F5597] hover:bg-[#1E3A6E] text-white font-bold cursor-pointer">Save Inspection</button>
+        </form>`);
+    }
+    function saveInspection(e) {
+      e.preventDefault();
+      state.inspections.unshift({
+        date: new Date().toISOString().slice(0, 10),
+        house: document.getElementById('in-house').value,
+        score: Number(document.getElementById('in-score').value || 0),
+        remarks: document.getElementById('in-remarks').value.trim()
+      });
+      logAudit(`Logged house inspection.`);
+      saveState(); closeModal(); renderAll(); toast('Inspection saved.');
+    }
+
+    // MAINTENANCE MODULE
+    function renderMaintenance() {
+      const tb = document.getElementById('maintenance-tbody');
+      if (!tb) return;
+      const list = state.maintenance || [];
+      tb.innerHTML = list.length ? list.map(m => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-bold text-[#1E3A6E]">${esc(m.title)}</td>
+          <td class="px-4 py-3">${esc(m.location)}</td>
+          <td class="px-4 py-3 font-bold">GH¢ ${Number(m.cost || 0).toLocaleString()}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full ${m.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} text-[10px] font-bold">${esc(m.status)}</span></td>
+          <td class="px-4 py-3 text-right">
+            ${m.status !== 'Completed' ? `<button type="button" onclick="completeMaintenance('${esc(m.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold cursor-pointer">Complete</button>` : ''}
+          </td>
+        </tr>`).join('') : `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">No maintenance jobs logged.</td></tr>`;
+    }
+    function openMaintenanceModal() {
+      openModal('New Maintenance Job', `
+        <form onsubmit="saveMaintenanceJob(event)" class="space-y-3 text-xs">
+          <input id="mt-title" placeholder="Job Title (e.g. Repair door lock)" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <input id="mt-loc" placeholder="Location / House" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <input id="mt-cost" type="number" min="0" step="0.01" placeholder="Estimated Cost (GH¢)" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#2F5597] hover:bg-[#1E3A6E] text-white font-bold cursor-pointer">Save Job</button>
+        </form>`);
+    }
+    function saveMaintenanceJob(e) {
+      e.preventDefault();
+      const id = 'MT-' + String((state.maintenance || []).length + 1).padStart(3, '0');
+      state.maintenance.unshift({
+        id, title: document.getElementById('mt-title').value.trim(),
+        location: document.getElementById('mt-loc').value.trim(),
+        cost: Number(document.getElementById('mt-cost').value || 0),
+        status: 'Pending'
+      });
+      logAudit(`Logged maintenance job ${id}.`);
+      saveState(); closeModal(); renderAll(); toast('Maintenance job added.');
+    }
+    function completeMaintenance(id) {
+      const m = (state.maintenance || []).find(x => x.id === id); if (!m) return;
+      m.status = 'Completed';
+      logAudit(`Completed maintenance job ${id}.`);
+      saveState(); renderAll(); toast('Job marked completed.');
+    }
+
+    // WEEKLY REPORT & PROMOTE MODALS
+    function openWeeklyReportModal() {
+      const house = state.hmHouse;
+      const today = new Date().toISOString().slice(0, 10);
+      openModal(`Weekly House Report — ${house}`, `
+        <div class="space-y-3 text-xs">
+          <div><label class="block font-bold text-slate-700 mb-1">Week Ending</label><input id="wr-date" type="date" value="${today}" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>
+          <textarea id="wr-remarks" rows="3" placeholder="Remarks & recommendations..." class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
+          <div class="flex gap-2">
+            <button type="button" onclick="submitWeeklyReport()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold cursor-pointer">Submit Report</button>
+            <button type="button" onclick="printCurrentWeeklyReport()" class="flex-1 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold cursor-pointer">Print Draft</button>
+          </div>
+        </div>`);
+    }
+    function openPromoteModal() {
+      if (state.role !== 'headmistress') { toast('Only School Head can promote students.', 'error'); return; }
+      openModal('Promote & New Academic Year', `
+        <form onsubmit="confirmPromoteStudents(event)" class="space-y-3 text-xs">
+          <p class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">Form 3 students will move to the Alumni Archive. Form 2 &rarr; Form 3, Form 1 &rarr; Form 2. Unpaid dues carry forward as arrears.</p>
+          <input id="pr-year" value="2027/2028" required class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer">Confirm Promotion &amp; Rollover</button>
+        </form>`);
+    }
+    function confirmPromoteStudents(e) {
+      e.preventDefault();
+      const newYear = document.getElementById('pr-year').value.trim();
+      const remaining = [];
+      (state.students || []).forEach(s => {
+        const b = getStudentBill(s);
+        s.arrears = b.balance;
+        if (Number(s.form) >= 3) { state.alumni.unshift(s); }
+        else { s.form = Number(s.form || 1) + 1; s.cls = `${s.form} ${String(s.cls || '').replace(/^\d+\s*/, '')}`; remaining.push(s); }
+      });
+      state.students = remaining;
+      state.academicYear = newYear;
+      logAudit(`Promoted students and started Academic Year ${newYear}.`);
+      saveState(); closeModal(); renderAll(); toast(`Academic Year rolled over to ${newYear}.`);
+    }
+
+    function exportBackupJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = `jinss_backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
+      toast('Backup downloaded.');
+    }
+    function triggerRestoreJSON() { document.getElementById('restore-file-input').click(); }
+    function handleRestoreJSON(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          state = Object.assign(defaultState(), JSON.parse(ev.target.result));
+          saveState(); renderAll(); toast('Backup restored successfully!');
+        } catch { toast('Invalid backup file.', 'error'); }
+      };
+      reader.readAsText(file);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lockOfficialCrest();
+      loadState();
+      syncPendingState();
+      registerOfflineServiceWorker();
+      if (localStorage.getItem('jinss_dark_mode') === '1') {
+        document.body.classList.add('dark');
+        document.getElementById('dark-mode-icon').className = 'fa-solid fa-sun text-amber-300';
+      }
+      populateLoginHouses();
+    });
+
+    // Offline Service Worker registration (caches app shell for offline opening/reloading)
+    function registerOfflineServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      try {
+        const swCode = `
+          const CACHE_NAME = 'jinss-hms-offline-v1';
+          self.addEventListener('install', event => {
+            self.skipWaiting();
+            event.waitUntil(
+              caches.open(CACHE_NAME).then(cache => {
+                return cache.addAll([
+                  './',
+                  'https://cdn.tailwindcss.com',
+                  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css'
+                ]).catch(() => {});
+              })
+            );
+          });
+          self.addEventListener('activate', event => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', event => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              fetch(event.request)
+                .then(res => {
+                  const clone = res.clone();
+                  caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone)).catch(() => {});
+                  return res;
+                })
+                .catch(() => caches.match(event.request))
+            );
+          });
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (e) {}
+    }
+  </script>
+</body>
+</html>
